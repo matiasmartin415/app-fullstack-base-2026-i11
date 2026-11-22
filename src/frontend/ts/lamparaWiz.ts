@@ -31,7 +31,7 @@ class LamparaWiz {
         consultaWiz.open("POST", "http://localhost:8000/control-wiz/", true);
         
         // Encabezado de red obligatorio para avisar que viaja un JSON
-        consultaWiz.open("POST", "http://localhost:8000/control-wiz/", true);
+
         consultaWiz.setRequestHeader("Content-Type", "application/json");
 
         // 4. Enviar el cartero con los parámetros empaquetados en un String

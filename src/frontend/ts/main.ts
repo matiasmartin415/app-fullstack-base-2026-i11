@@ -115,12 +115,15 @@ class Main implements EventListenerObject {
             }
         };
 
-        consultaPost.open("POST", "http://localhost:8000/devices/add", true);
+        //consultaPost.open("POST", "http://localhost:8000/devices/add", true);
+        // 🛠️ Cambiá la línea del open eliminando la IP y el puerto:
+        consultaPost.open("POST", "/devices/add", true);
+
         consultaPost.setRequestHeader("Content-Type", "application/json");
         consultaPost.send(JSON.stringify(nuevoDispositivo));
     }
 
-    // 🎨 MÉTODO GET: RECUPERAR EL LISTADO EN FORMATO SIMPLE DE LA CÁTEDRA
+    // 🎨 MÉTODO GET: RECUPERAR EL LISTADO (INYECCIÓN DE BOTONES SÓLO PARA LÁMPARAS SIMPLES)
     public buscarDevices(): void {
         let consultaGet: XMLHttpRequest = new XMLHttpRequest();
         
@@ -132,10 +135,31 @@ class Main implements EventListenerObject {
                     if (ul) {
                         ul.innerHTML = ""; // 🧹 Limpieza de panel para evitar duplicados
 
+                        // Usamos el molde oficial de la cátedra
                         let devices: Array<Device> = JSON.parse(consultaGet.responseText);
                          
                         for (let s of devices) {
-                            ul.innerHTML += `<li class="collection-item">${s.name} - ${s.description}</li>`;
+                            // 🔌 OPCIÓN SELECTIVA: Si es Lámpara Común/Simple (Tipo 1), fabricamos etiquetas HTML reales con botones
+                            if (s.type === 1) {
+                                ul.innerHTML += `
+                                    <li class="collection-item avatar" style="display: flex; align-items: center; justify-content: space-between; padding: 10px 20px; border-bottom: 1px solid #e0e0e0;">
+                                        <div style="display: flex; align-items: center;">
+                                            <i class="material-icons circle yellow darken-2" style="font-size: 24px; background-color: #fbc02d; color: white; padding: 8px; border-radius: 50%; margin-right: 15px;">wb_incandescent</i>
+                                            <div>
+                                                <span class="title" style="font-weight: bold; display: block;">${s.name}</span>
+                                                <span class="grey-text" style="font-size: 0.9rem;">${s.description}</span>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <button class="btn-small waves-effect waves-light blue" style="border-radius: 4px;">Encender</button>
+                                            <button class="btn-small waves-effect waves-light red" style="border-radius: 4px; margin-left: 5px;">Apagar</button>
+                                        </div>
+                                    </li>`;
+                            } 
+                            // 🛸 VENTILADORES (2), WIZ (3) Y PORTONES (4): Se quedan en el formato rústico plano exigido por el profesor
+                            else {
+                                ul.innerHTML += `<li class="collection-item">${s.name} - ${s.description}</li>`;
+                            }
                         }
                     }
                 } else {
@@ -144,9 +168,13 @@ class Main implements EventListenerObject {
             }
         };
 
-        consultaGet.open("GET", "http://localhost:8000/devices", true);
+        //consultaGet.open("GET", "http://localhost:8000/devices", true);
+        // 🛠️ Cambiá la línea del open eliminando la IP y el puerto:
+        consultaGet.open("GET", "/devices", true);
+
         consultaGet.send();
     }
+
 }
 
 // ============================================================================

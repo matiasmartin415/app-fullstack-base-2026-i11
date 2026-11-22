@@ -8,6 +8,20 @@ var utils   = require('./mysql-connector');
 
 // to parse application/json
 app.use(express.json()); 
+
+// 🔓 MIDDLEWARE NATIVO AGREGADO: Abre las compuertas de red para que tu celular lea y guarde datos
+app.use(function(req, res, next) {
+    res.header("Access-Control-Allow-Origin", "*");
+    res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+    res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept, Authorization");
+    
+    // Si el navegador del celular manda una consulta de pre-vuelo (OPTIONS), le respondemos OK al instante
+    if (req.method === 'OPTIONS') {
+        return res.sendStatus(200);
+    }
+    next();
+});
+
 // to serve static files
 app.use(express.static('/home/node/app/static/'));
 
@@ -120,5 +134,3 @@ app.listen(PORT, function(req, res) {
 });
 
 //=======[ End of file ]=======================================================
-
-//////////////
