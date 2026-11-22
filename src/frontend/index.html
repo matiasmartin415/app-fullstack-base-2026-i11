@@ -10,8 +10,6 @@
       <script type="text/javascript" src="js/lamparaWiz.js"></script>
       <script type="text/javascript" src="js/main.js"></script>
 
-      
-
       <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     </head>
     <body class="grey lighten-4">
@@ -42,9 +40,9 @@
                         <button class="btn waves-effect waves-light button-view" onclick="ClearText();" name="clear_button" style="margin-left: 10px;">LIMPIAR</button>
                     </div>
                 </div>
-///////////////////////
+
                 <!-- 🆕 FORMULARIO DE CARGA DE DISPOSITIVOS -->
-                <div class="row" style="margin-top: 20px;">
+                <div id="contenedor-formulario-alta" class="row" style="margin-top: 20px;">
                     <div class="col s12">
                         <div class="card white z-depth-1" style="border-radius: 8px;">
                             <div class="card-content">
@@ -73,13 +71,14 @@
                                         </div>
 
                                         <div class="input-field col s12 m2">
-                                            <input type="text" id="form-ip" placeholder="Ej: 192.168.1.47">
-                                            <label for="form-ip" class="active">Dirección IP</label>
-                                        </div>
-
-                                        <div class="input-field col s12 m2">
                                             <input type="text" id="form-mac" placeholder="Ej: a8:bb:50:11:22:33" maxlength="17">
                                             <label for="form-mac" class="active">Dirección MAC</label>
+                                        </div>
+
+                                        <div class="col s12" style="margin-top: 10px;">
+                                            <span class="helper-text grey-text" style="font-size: 0.85rem; display: block;">
+                                                ℹ️ No es necesario ingresar la IP. El sistema la asignará automáticamente mediante escaneo ARP.
+                                            </span>
                                         </div>
                                     </div>
                                     
@@ -93,44 +92,22 @@
                         </div>
                     </div>
                 </div>
-                    
 
-//////////////////////
-                <!-- 💡 SECCIÓN DE LAS LÁMPARAS WIZ ALINEADAS -->
-                <div class="row" style="margin-top: 30px;">
-                    
-                    <!-- Lámpara 1 (Izquierda) -->
-                    <div class="col s12 m6 l6 xl6">
-                        <div class="card white z-depth-1" style="border-radius: 8px;">
-                            <div class="card-content">
-                                <span class="card-title bold" style="font-weight: bold; color: #124580;">💡 Lámpara WiZ Primera</span>
-                                <p class="grey-text">Control local - Lámpara 1</p>
-                                <br>
-                                <p style="font-weight: 500;">Potencia (Brillo):</p>
-                                <input type="range" id="wiz-brillo" min="0" max="100" value="100">
-                                <p style="font-weight: 500; margin-top: 15px;">Temperatura de Color:</p>
-                                <input type="range" id="wiz-temperatura" min="2700" max="6500" step="100" value="4000">
-                            </div>
-                        </div>
+                <!-- 🏫 CONTENEDOR EXIGIDO POR EL PROFESOR (LISTADO DINÁMICO ASÍNCRONO) -->
+                <div class="row" style="margin-top: 20px;">
+                    <div class="col s12">
+
+                                <!-- 🎯 ¡ACÁ ESTÁ EL BOTÓN CON SU ID VINCULADO! -->
+                        <button id="btn-mostrar-formulario" class="btn waves-effect waves-light green right" style="margin-bottom: 10px;">
+                            Nuevo Dispositivo
+                        </button>
+
+                        <h4 style="color: #124580; font-weight: bold;">📋 Dispositivos en el Servidor</h4>
+                        <ul id="dFormulario" class="collection white z-depth-1" style="border-radius: 8px;">
+                            <!-- 🧹 TypeScript limpiará este espacio e inyectará la lámpara común, el ventilador y tus altas -->
+                        </ul>
                     </div>
-
-                    <!-- Lámpara 2 (Derecha) -->
-                    <div class="col s12 m6 l6 xl6">
-                        <div class="card white z-depth-1" style="border-radius: 8px;">
-                            <div class="card-content">
-                                <span class="card-title bold" style="font-weight: bold; color: #124580;">💡 Lámpara WiZ Segunda</span>
-                                <p class="grey-text">Control local - Lámpara 2</p>
-                                <br>
-                                <p style="font-weight: 500;">Potencia Lámpara 2:</p>
-                                <input type="range" id="wiz-brillo-2" min="0" max="100" value="100">
-                                <p style="font-weight: 500; margin-top: 15px;">Temperatura Lámpara 2:</p>
-                                <input type="range" id="wiz-temperatura-2" min="2700" max="6500" step="100" value="4000">
-                            </div>
-                        </div>
-                    </div>
-
                 </div>
-                <!-- Fin de la sección WiZ -->
 
             </div>	
         </main>
@@ -152,8 +129,5 @@
                 </div>
             </div>
         </footer>
-		
-        <!-- JavaScript al final para carga optimizada -->
-
     </body>
   </html>
