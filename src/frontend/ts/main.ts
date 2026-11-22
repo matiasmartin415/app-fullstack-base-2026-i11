@@ -123,7 +123,7 @@ class Main implements EventListenerObject {
         consultaPost.send(JSON.stringify(nuevoDispositivo));
     }
 
-    // 🎨 MÉTODO GET: RECUPERAR EL LISTADO (INYECCIÓN DE BOTONES SÓLO PARA LÁMPARAS SIMPLES)
+     // 🎨 MÉTODO GET: RECUPERAR EL LISTADO CON LOGO DE DIFERENTES COLORES E ICONOS SEGÚN EL TIPO
     public buscarDevices(): void {
         let consultaGet: XMLHttpRequest = new XMLHttpRequest();
         
@@ -135,28 +135,50 @@ class Main implements EventListenerObject {
                     if (ul) {
                         ul.innerHTML = ""; // 🧹 Limpieza de panel para evitar duplicados
 
-                        // Usamos el molde oficial de la cátedra
+                        // Usamos el molde oficial estricto con D mayúscula de tu device.ts
                         let devices: Array<Device> = JSON.parse(consultaGet.responseText);
                          
                         for (let s of devices) {
-                            // 🔌 OPCIÓN SELECTIVA: Si es Lámpara Común/Simple (Tipo 1), fabricamos etiquetas HTML reales con botones
+                            // 🔌 1. LÁMPARA COMÚN (Tipo 1): Círculo Amarillo Clásico
                             if (s.type === 1) {
                                 ul.innerHTML += `
-                                    <li class="collection-item avatar" style="display: flex; align-items: center; justify-content: space-between; padding: 10px 20px; border-bottom: 1px solid #e0e0e0;">
-                                        <div style="display: flex; align-items: center;">
-                                            <i class="material-icons circle yellow darken-2" style="font-size: 24px; background-color: #fbc02d; color: white; padding: 8px; border-radius: 50%; margin-right: 15px;">wb_incandescent</i>
-                                            <div>
-                                                <span class="title" style="font-weight: bold; display: block;">${s.name}</span>
-                                                <span class="grey-text" style="font-size: 0.9rem;">${s.description}</span>
-                                            </div>
+                                    <li class="collection-item" style="display: flex; align-items: center; padding: 15px 20px; border-bottom: 1px solid #e0e0e0;">
+                                        <div style="background-color: #fbc02d; display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 50%; margin-right: 15px; font-size: 22px; flex-shrink: 0;">
+                                            💡
                                         </div>
                                         <div>
-                                            <button class="btn-small waves-effect waves-light blue" style="border-radius: 4px;">Encender</button>
-                                            <button class="btn-small waves-effect waves-light red" style="border-radius: 4px; margin-left: 5px;">Apagar</button>
+                                            <span class="title" style="font-weight: bold; display: block; font-size: 1.1rem; color: #212121;">${s.name}</span>
+                                            <span class="grey-text text-darken-1" style="font-size: 0.9rem; display: block;">${s.description}</span>
                                         </div>
                                     </li>`;
-                            } 
-                            // 🛸 VENTILADORES (2), WIZ (3) Y PORTONES (4): Se quedan en el formato rústico plano exigido por el profesor
+                            }
+                            // 🌀 2. VENTILADOR (Tipo 2): Círculo Teal / Verde Agua con Aire en Movimiento
+                            else if (s.type === 2) {
+                                ul.innerHTML += `
+                                    <li class="collection-item" style="display: flex; align-items: center; padding: 15px 20px; border-bottom: 1px solid #e0e0e0;">
+                                        <div style="background-color: #008080; display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 50%; margin-right: 15px; font-size: 22px; flex-shrink: 0;">
+                                            🌀
+                                        </div>
+                                        <div>
+                                            <span class="title" style="font-weight: bold; display: block; font-size: 1.1rem; color: #212121;">${s.name}</span>
+                                            <span class="grey-text text-darken-1" style="font-size: 0.9rem; display: block;">${s.description}</span>
+                                        </div>
+                                    </li>`;
+                            }
+                            // 💡 3. LÁMPARA WiZ (Tipo 3): Círculo Azul Eléctrico Inteligente
+                            else if (s.type === 3) {
+                                ul.innerHTML += `
+                                    <li class="collection-item" style="display: flex; align-items: center; padding: 15px 20px; border-bottom: 1px solid #e0e0e0;">
+                                        <div style="background-color: #1565c0; display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 50%; margin-right: 15px; font-size: 22px; flex-shrink: 0;">
+                                            💡
+                                        </div>
+                                        <div>
+                                            <span class="title" style="font-weight: bold; display: block; font-size: 1.1rem; color: #212121;">${s.name} (WiZ)</span>
+                                            <span class="grey-text text-darken-1" style="font-size: 0.9rem; display: block;">${s.description}</span>
+                                        </div>
+                                    </li>`;
+                            }
+                            // 🚗 4. PORTONES (Tipo 4): Renglón de la cátedra tradicional
                             else {
                                 ul.innerHTML += `<li class="collection-item">${s.name} - ${s.description}</li>`;
                             }
@@ -168,10 +190,8 @@ class Main implements EventListenerObject {
             }
         };
 
-        //consultaGet.open("GET", "http://localhost:8000/devices", true);
-        // 🛠️ Cambiá la línea del open eliminando la IP y el puerto:
+        // Ruta relativa automática inmune a cambios de IP 🚀
         consultaGet.open("GET", "/devices", true);
-
         consultaGet.send();
     }
 
