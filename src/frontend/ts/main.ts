@@ -36,7 +36,7 @@ function ClearText() {
 }
 
 // ============================================================================
-// 🏫 CLASE CONTROLADORA CENTRAL (Estructura formal exigida por el profesor)
+// 🏫 CLASE CONTROLADORA CENTRAL (Estructura formal 100% Dinámica y Conectada)
 // ============================================================================
 class Main implements EventListenerObject {
     private panelFormulario: HTMLDivElement;
@@ -57,42 +57,94 @@ class Main implements EventListenerObject {
         this.lblMensaje = document.getElementById("form-mensaje") as HTMLParagraphElement;
     }
 
-    // 🎛️ EMBUDO CENTRALIZADOR DE CLICS (Mundo 1 - Fijos)
+    // 🎛️ EMBUDO CENTRALIZADOR DE CLICS Y CAMBIOS (Captura Switches y Deslizadores en Vivo)
     public handleEvent(object: Event): void {
         const elementoClickeado = object.target as HTMLElement;
 
-        if (elementoClickeado.id === "btn-mostrar-formulario") {
+        // 🚨 1. ADUANA DE SWITCHES ESTRICTA (Solo para Lámparas comunes, WiZ y Ventiladores)
+        if (elementoClickeado.id.startsWith("cb_")) {
+            let cbSwitch = elementoClickeado as HTMLInputElement;
+            let idDispositivo: number = parseInt(cbSwitch.id.substring(3)); // Corta "cb_"
+            let nuevoEstado: number = cbSwitch.checked ? 1 : 0; 
+
+            console.log(`[Switch Dinámico] ID ${idDispositivo} cambiado a estado: ${nuevoEstado}`);
+
+            let disp: Device = new Device();
+            disp.id = idDispositivo;
+            disp.state = nuevoEstado;
+
+            this.cambiarEstadoBackend(disp);
+        } 
+        // 🚨 2. ADUANA DE BARRAS DESLIZANTES (Intensidad WiZ Tipo 3)
+        else if (elementoClickeado.id.startsWith("range_")) {
+            let slider = elementoClickeado as HTMLInputElement;
+            let idDispositivo: number = parseInt(slider.id.substring(6)); 
+            let valorIntensidad: number = parseInt(slider.value); 
+            console.log(`[Slider WiZ] ID ${idDispositivo} cambió intensidad a: ${valorIntensidad}%`);
+        }
+        // 🚨 3. ¡REINCORPORADO ACÁ! PULSADOR ABRIR PORTÓN (Tipo 4) 🚗🟢
+        else if (elementoClickeado.id.startsWith("btn_abrir_")) {
+            let idDispositivo: number = parseInt(elementoClickeado.id.substring(10)); // Corta "btn_abrir_"
+            console.log(`[Pulsador Cochera] 🟢 Comando enviado: ABRIR PORTÓN ID ${idDispositivo}`);
+            
+            let disp: Device = new Device();
+            disp.id = idDispositivo;
+            disp.state = 1; // 1 = Orden de abrir
+            this.cambiarEstadoBackend(disp); 
+        }
+        // 🚨 4. ¡REINCORPORADO ACÁ! PULSADOR CERRAR PORTÓN (Tipo 4) 🚗🔴
+        else if (elementoClickeado.id.startsWith("btn_cerrar_")) {
+            let idDispositivo: number = parseInt(elementoClickeado.id.substring(11)); // Corta "btn_cerrar_"
+            console.log(`[Pulsador Cochera] 🔴 Comando enviado: CERRAR PORTÓN ID ${idDispositivo}`);
+            
+            let disp: Device = new Device();
+            disp.id = idDispositivo;
+            disp.state = 0; // 0 = Orden de cerrar
+            this.cambiarEstadoBackend(disp);
+        }
+        // 🟢 5. FILTROS ESTÁTICOS: Controles del panel del formulario alta (Funcionando impecable)
+        else if (elementoClickeado.id === "btn-mostrar-formulario") {
             if (this.panelFormulario) this.panelFormulario.hidden = false;
         } 
         else if (elementoClickeado.id === "btn-cancelar-alta") {
             if (this.panelFormulario) this.panelFormulario.hidden = true;
             if (this.lblMensaje) this.lblMensaje.innerText = ""; 
         }
+        else {
+            this.buscarDevices();
+        }
     }
 
-    // 📡 MÉTODO POST: ENVIAR NUEVO DISPOSITIVO AL SERVIDOR (XMLHttpRequest de la cátedra)
+
+
+
+    private cambiarEstadoBackend(disp: Device): void {
+        let consulta: XMLHttpRequest = new XMLHttpRequest();
+        consulta.open("POST", "/devices/update-state", true); 
+        consulta.setRequestHeader("Content-Type", "application/json");
+        consulta.send(JSON.stringify(disp));
+    }
+
     public guardarNuevoDispositivo(evento: Event): void {
         evento.preventDefault(); 
 
-        // 🛡️ CONDICIÓN SOLICITADA: Para lámparas WiZ (Tipo 3): Nombre, Descripción y MAC obligatorios
-        if (this.selectTipo.value === "3") {
+        if (this.selectTipo.value === "3" || this.selectTipo.value === "4") {
             if (this.txtNombre.value.trim() === "" || 
                 this.txtDescripcion.value.trim() === "" || 
                 this.txtMac.value.trim() === "") {
                 
-                this.lblMensaje.innerText = "⚠️ Para una lámpara WiZ, el Nombre, la Descripción y la MAC son obligatorios.";
+                this.lblMensaje.innerText = "⚠️ Para este dispositivo inteligente, el Nombre, la Descripción y la MAC son obligatorios.";
                 this.lblMensaje.style.color = "orange";
                 return; 
             }
         }
 
-        // Armamos el paquete de datos. Mandamos la IP vacía "" para resolver por ARP en el backend
         const nuevoDispositivo = {
             name: this.txtNombre.value,
             description: this.txtDescripcion.value,
             type: parseInt(this.selectTipo.value),
             state: 0,
-            ip: "", // 🚀 Viaja vacío: Express se encargará de completarlo en la siguiente etapa usando la MAC
+            ip: "", 
             mac: this.txtMac.value.trim()
         };
 
@@ -103,11 +155,9 @@ class Main implements EventListenerObject {
                 if (consultaPost.status == 201 || consultaPost.status == 200) {
                     this.lblMensaje.innerText = `✅ ¡${nuevoDispositivo.name} guardado con éxito!`;
                     this.lblMensaje.style.color = "green";
-                    
                     this.formulario.reset(); 
                     if (this.panelFormulario) this.panelFormulario.hidden = true; 
-
-                    this.buscarDevices(); // Refresca el listado automáticamente
+                    this.buscarDevices(); 
                 } else {
                     this.lblMensaje.innerText = "❌ Error en el servidor al guardar.";
                     this.lblMensaje.style.color = "red";
@@ -115,86 +165,148 @@ class Main implements EventListenerObject {
             }
         };
 
-        //consultaPost.open("POST", "http://localhost:8000/devices/add", true);
-        // 🛠️ Cambiá la línea del open eliminando la IP y el puerto:
         consultaPost.open("POST", "/devices/add", true);
-
         consultaPost.setRequestHeader("Content-Type", "application/json");
         consultaPost.send(JSON.stringify(nuevoDispositivo));
     }
 
-     // 🎨 MÉTODO GET: RECUPERAR EL LISTADO CON LOGO DE DIFERENTES COLORES E ICONOS SEGÚN EL TIPO
-    public buscarDevices(): void {
+        public buscarDevices(): void {
         let consultaGet: XMLHttpRequest = new XMLHttpRequest();
         
         consultaGet.onreadystatechange = () => {
-            if (consultaGet.readyState == 4) {
-                if (consultaGet.status == 200) {
-                    let ul: HTMLElement = document.getElementById("dFormulario") as HTMLElement; 
-                    
-                    if (ul) {
-                        ul.innerHTML = ""; // 🧹 Limpieza de panel para evitar duplicados
+            if (consultaGet.readyState == 4 && consultaGet.status == 200) {
+                let ul: HTMLElement = document.getElementById("dFormulario") as HTMLElement; 
+                
+                if (ul) {
+                    ul.innerHTML = ""; 
+                    // 📥 Pescamos el listado real (Lampara 1 y Ventilador 1) del index.ts 🚀
+                    let devices: Array<Device> = JSON.parse(consultaGet.responseText);
+                     
+                    // 🔍 BUCLE FOR PRINCIPAL DE RENDERIZADO VISUAL
+                    for (let s of devices) {
+                        let item: string = `<li class="collection-item avatar" style="display: flex; align-items: center;">`;
+                            
+                        if (s.type == 1) {
+                            // Lámpara Común (Amarilla)
+                            item += `<div class="circle" style="width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; background-color: #fbc02d; position: absolute; left: 15px; overflow: hidden;">
+                                        <img src="./static/images/lightbulb.png" alt="" style="width: 75%; height: 75%; object-fit: contain;">
+                                     </div>
+                                     <div style="margin-left: 60px;">
+                                        <span class="titulo" style="font-weight: bold; display: block; font-size: 1.1rem;">${s.name}</span>
+                                        <p style="margin: 0; color: #616161;">${s.description}</p>
+                                     </div>`;
+                        } 
+                        else if (s.type === 3) {
+                            // 🔮 Lámpara WiZ: Barra deslizante HTML5 Range oficial dentro de un DIV limpio
+                            item += `<div class="circle" style="width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; background-color: #1565c0; position: absolute; left: 15px; overflow: hidden;">
+                                        <img src="./static/images/lightbulb.png" alt="" style="width: 75%; height: 75%; object-fit: contain; filter: hue-rotate(195deg) saturate(200%);">
+                                     </div>
+                                     <div style="margin-left: 60px; width: 55%;">
+                                        <span class="titulo" style="font-weight: bold; display: block; font-size: 1.1rem;">${s.name} (WiZ)</span>
+                                        <p style="margin: 0; color: #616161;">${s.description}</p>
+                                        <div class="range-field" style="margin-top: 5px; padding: 0;">
+                                            <input type="range" id="range_${s.id}" min="0" max="100" value="50">
+                                        </div>
+                                     </div>`;
+                        } 
+                        else if (s.type == 2) {
+                            // Ventilador de Aspas (Gris)
+                            item += `<div class="circle" style="width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; background-color: #e0e0e0; position: absolute; left: 15px; overflow: hidden;">
+                                        <img src="./static/images/fan.png" alt="" style="width: 80%; height: 80%; object-fit: contain;">
+                                     </div>
+                                     <div style="margin-left: 60px;">
+                                        <span class="titulo" style="font-weight: bold; display: block; font-size: 1.1rem;">${s.name}</span>
+                                        <p style="margin: 0; color: #616161;">${s.description}</p>
+                                     </div>`;
+                        } 
+                        else if (s.type == 4) {
+                            // 🚗 Portón Automatizado / Cochera (Verde con Pulsadores e Indicador)
+                            let textoEstado: string = "";
+                            let colorEstado: string = "";
 
-                        // Usamos el molde oficial estricto con D mayúscula de tu device.ts
-                        let devices: Array<Device> = JSON.parse(consultaGet.responseText);
-                         
-                        for (let s of devices) {
-                            // 🔌 1. LÁMPARA COMÚN (Tipo 1): Círculo Amarillo Clásico
-                            if (s.type === 1) {
-                                ul.innerHTML += `
-                                    <li class="collection-item" style="display: flex; align-items: center; padding: 15px 20px; border-bottom: 1px solid #e0e0e0;">
-                                        <div style="background-color: #fbc02d; display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 50%; margin-right: 15px; font-size: 22px; flex-shrink: 0;">
-                                            💡
-                                        </div>
-                                        <div>
-                                            <span class="title" style="font-weight: bold; display: block; font-size: 1.1rem; color: #212121;">${s.name}</span>
-                                            <span class="grey-text text-darken-1" style="font-size: 0.9rem; display: block;">${s.description}</span>
-                                        </div>
-                                    </li>`;
+                            // Evaluación numérica estricta para evitar errores de tipo TS2367
+                            if (s.state === 1) {
+                                textoEstado = "🟢 ABIERTO (Sensor Reed Switch)";
+                                colorEstado = "#2e7d32"; // Verde
+                            } else {
+                                textoEstado = "🔴 CERRADO (Sensor Reed Switch)";
+                                colorEstado = "#c62828"; // Rojo
                             }
-                            // 🌀 2. VENTILADOR (Tipo 2): Círculo Teal / Verde Agua con Aire en Movimiento
-                            else if (s.type === 2) {
-                                ul.innerHTML += `
-                                    <li class="collection-item" style="display: flex; align-items: center; padding: 15px 20px; border-bottom: 1px solid #e0e0e0;">
-                                        <div style="background-color: #008080; display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 50%; margin-right: 15px; font-size: 22px; flex-shrink: 0;">
-                                            🌀
-                                        </div>
-                                        <div>
-                                            <span class="title" style="font-weight: bold; display: block; font-size: 1.1rem; color: #212121;">${s.name}</span>
-                                            <span class="grey-text text-darken-1" style="font-size: 0.9rem; display: block;">${s.description}</span>
-                                        </div>
-                                    </li>`;
-                            }
-                            // 💡 3. LÁMPARA WiZ (Tipo 3): Círculo Azul Eléctrico Inteligente
-                            else if (s.type === 3) {
-                                ul.innerHTML += `
-                                    <li class="collection-item" style="display: flex; align-items: center; padding: 15px 20px; border-bottom: 1px solid #e0e0e0;">
-                                        <div style="background-color: #1565c0; display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 50%; margin-right: 15px; font-size: 22px; flex-shrink: 0;">
-                                            💡
-                                        </div>
-                                        <div>
-                                            <span class="title" style="font-weight: bold; display: block; font-size: 1.1rem; color: #212121;">${s.name} (WiZ)</span>
-                                            <span class="grey-text text-darken-1" style="font-size: 0.9rem; display: block;">${s.description}</span>
-                                        </div>
-                                    </li>`;
-                            }
-                            // 🚗 4. PORTONES (Tipo 4): Renglón de la cátedra tradicional
-                            else {
-                                ul.innerHTML += `<li class="collection-item">${s.name} - ${s.description}</li>`;
-                            }
+
+                            item += `<div class="circle" style="width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; background-color: #2e7d32; position: absolute; left: 15px; overflow: hidden;">
+                                        <img src="./static/images/cochera.png" alt="" style="width: 75%; height: 75%; object-fit: contain;">
+                                     </div>
+                                     <div style="margin-left: 60px;">
+                                        <span class="titulo" style="font-weight: bold; display: block; font-size: 1.1rem;">${s.name}</span>
+                                        <p style="margin: 0; color: #616161;">${s.description}</p>
+                                        <span style="font-weight: bold; font-size: 0.85rem; color: ${colorEstado}; display: block; margin-top: 4px;">${textoEstado}</span>
+                                     </div>`;
+                        }
+
+                        // 🎛️ 2. INYECCIÓN DE CONTROLES LATERALES DERECHOS SEGÚN CORRESPONDA
+                        if (s.type == 4) {
+                            // Dos botones pulsadores compactos para el portón
+                            item += `
+                                <div class="secondary-content" style="position: absolute; right: 15px; top: 20px; display: flex; gap: 8px;">
+                                    <button id="btn_abrir_${s.id}" class="btn-small waves-effect waves-light green" style="font-weight: bold; padding: 0 12px;">ABRIR</button>
+                                    <button id="btn_cerrar_${s.id}" class="btn-small waves-effect waves-light red" style="font-weight: bold; padding: 0 12px;">CERRAR</button>
+                                </div>`;
+                        } else {
+                            // Interruptor universal On/Off para lámparas comunes, WiZ y ventiladores
+                            item += `
+                                <a href="#!" class="secondary-content" style="position: absolute; right: 15px; top: 25px;">
+                                    <div class="switch">
+                                        <label>
+                                            Off
+                                            <input id="cb_${s.id}" type="checkbox" ${s.state === 1 ? 'checked' : ''}>
+                                            <span class="lever"></span>
+                                            On
+                                        </label>
+                                    </div>
+                                </a>`;
+                        }
+
+                        item += `</li>`;
+                        ul.innerHTML += item;
+                    } // 🔒 Cierre del bucle principal for
+
+                
+                    // 🎧 EL SEGUNDO BUCLE OBLIGATORIO: Conecta las escuchas a todos los controles dinámicos
+                     // ====================================================================
+                    // 🎧 EL SEGUNDO BUCLE OBLIGATORIO: ¡REEMPLAZÁ ÚNICAMENTE ESTE BLOQUE!
+                    // ====================================================================
+                    for (let s of devices) {
+                        if (s.type === 1 || s.type === 2) {
+                            let cbSwitch: HTMLInputElement = document.getElementById("cb_" + s.id) as HTMLInputElement;
+                            if (cbSwitch) cbSwitch.addEventListener("click", this);
+                        }
+
+                        if (s.type === 3) {
+                            let cbSwitch: HTMLInputElement = document.getElementById("cb_" + s.id) as HTMLInputElement;
+                            if (cbSwitch) cbSwitch.addEventListener("click", this);
+
+                            let slider: HTMLInputElement = document.getElementById("range_" + s.id) as HTMLInputElement;
+                            if (slider) slider.addEventListener("change", this);
+                        }
+
+                        if (s.type === 4) {
+                            let btnAbrir = document.getElementById(`btn_abrir_${s.id}`) as HTMLButtonElement;
+                            if (btnAbrir) btnAbrir.addEventListener("click", this);
+
+                            let btnCerrar = document.getElementById(`btn_cerrar_${s.id}`) as HTMLButtonElement;
+                            if (btnCerrar) btnCerrar.addEventListener("click", this);
                         }
                     }
-                } else {
-                    console.log("Algo salio mal en el GET: " + consultaGet.status);
-                }                
+                    // ====================================================================
+
+
+                }
             }
         };
 
-        // Ruta relativa automática inmune a cambios de IP 🚀
         consultaGet.open("GET", "/devices", true);
         consultaGet.send();
     }
-
 }
 
 // ============================================================================
@@ -203,13 +315,9 @@ class Main implements EventListenerObject {
 window.addEventListener("load", () => {
     console.log("¡El módulo de control se ha cargado correctamente!");
 
-    // 1. Instanciamos el Cerebro Controlador único de la pantalla
     let miClase: Main = new Main();
-
-    // 2. Traemos la lista inicial de forma automática apenas abre el dashboard
     miClase.buscarDevices();
 
-    // 3. Vinculamos los botones estáticos del formulario (Mundo 1)
     let btnMostrar = document.getElementById("btn-mostrar-formulario") as HTMLInputElement;
     if (btnMostrar) btnMostrar.addEventListener("click", miClase);
 
@@ -221,6 +329,6 @@ window.addEventListener("load", () => {
         formularioHtml.addEventListener("submit", (e) => miClase.guardarNuevoDispositivo(e));
     }
     
-    // 🧹 ¡COMPLETAMENTE LIMPIO DE IPS FIJAS Hardcodeadas! 
-    // Ahora todo el sistema depende exclusivamente del formulario.
+    let btnConsultar = document.getElementById("btn") as HTMLButtonElement;
+    if (btnConsultar) btnConsultar.addEventListener("click", miClase);
 });

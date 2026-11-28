@@ -31,6 +31,12 @@ Modifiqué lo hecho de lamparas Wiz de acuerdo a lo qu dice profesor:
 -Los dispositivos nuevos cargados desde navegador y disposit. precargados quedan en RAM. No toco nada Mysql.
 -Pruebo, desde navegador con localhost:8000/devices/ .Funciona (devuelve los precargados y los que agregué por formulario)
 
+#14/11/2026
+-Cambio fetch por funcion XMLHttpRequest según lo que dijo profesor 
+-en Index.js coloco endpoint para GET y POST para obtener dispositivos ó sumar nuevo dispositivo
+
+
+
 # DAW Base App - Changes Log
 
 All notable changes to this project will be documented in this file.

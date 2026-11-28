@@ -7,6 +7,7 @@
      
       <script type="text/javascript" src="./static/js/materialize.min.js"></script>
 
+      <script type="text/javascript" src="js/device.js"></script>
       <script type="text/javascript" src="js/lamparaWiz.js"></script>
       <script type="text/javascript" src="js/main.js"></script>
 
@@ -63,11 +64,15 @@
                                         </div>
                                         
                                         <div class="input-field col s12 m2">
-                                            <select id="form-tipo" class="browser-default" style="margin-top: 15px; border: 1px solid #9e9e9e; border-radius: 4px; padding: 5px;">
-                                                <option value="1">Lámpara Común</option>
-                                                <option value="3" selected>💡 Lámpara WiZ</option>
-                                                <option value="2">Ventilador</option>
+                                            <select id="form-tipo" class="browser-default">
+                                                <option value="" disabled selected>Seleccione el tipo de dispositivo</option>
+                                                <option value="1">💡 Lámpara Común</option>
+                                                <option value="2">🌀 Ventilador de Aspas</option>
+                                                <option value="3">🔮 Lámpara WiZ Inteligente</option>
+                                                <!-- 🚗 ¡AGREGA ESTA LÍNEA QUE FALTA ACÁ ABAJO! 🚀 -->
+                                                <option value="4">🚗 Portón Automatizado</option>
                                             </select>
+
                                         </div>
 
                                         <div class="input-field col s12 m2">
