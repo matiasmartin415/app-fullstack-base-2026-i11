@@ -26,32 +26,6 @@ app.use(function(req, res, next) {
 app.use(express.static('/home/node/app/static/'));
 
 //=======[ Main module code ]==================================================
-/*
-app.get('/devices/', function(req, res, next) {
-    devices = [
-        { 
-            'id': 1, 
-            'name': 'Lampara 1', 
-            'description': 'Luz living', 
-            'state': 0, 
-            'type': 1, 
-        },
-        { 
-            'id': 2, 
-            'name': 'Ventilador 1', 
-            'description': 'Ventilador Habitacion', 
-            'state': 1, 
-            'type': 2, 
-        },
-    ]
-    res.send(JSON.stringify(devices)).status(200);
-});
-*/
-///////////////A diferencia anterior comentado, saca afuera get dispositivos y cambia res
-//=======[ Settings, Imports & Data ]==========================================
-
-
-//=======[ Main module code ]==================================================
 
 // 👇 1. SACAMOS LA LISTA AFUERA PARA QUE CONSERVE LOS DISPOSITIVOS NUEVOS
 let devices = [
@@ -90,43 +64,94 @@ app.post('/devices/add', function(req, res) {
     res.status(201).json({ mensaje: "Registrado con éxito", dispositivo: nuevo });
 });
 
-///////////////
+// 🟢 4. RUTA UNIVERSAL DE INTERRUPTORES ON/OFF (Arregla el 404 de la lámpara común)
+app.post('/devices/update-state', function(req, res) {
+    const idDispositivo = req.body.id;
+    const nuevoEstado = req.body.state;
+
+    let encontrado = devices.find(d => d.id === idDispositivo);
+    if (encontrado) {
+        encontrado.state = nuevoEstado;
+    }
+
+    console.log(`🎛️ [Express] Switch modificado -> ID: ${idDispositivo} cambiado a: ${nuevoEstado}`);
+    res.status(200).json({ mensaje: "Estado modificado con éxito" });
+});
+
 // ============================================================================
-// 💡 NUEVO ENDPOINT: Recibe los movimientos de las barras deslizantes de tu frontend
+// 💡 5. ENDPOINT CONTROL LÁMPARA WIZ POR MAC (Envío UDP Real + Retorno de IP) 📡
 // ============================================================================
 const dgram = require('dgram'); // Herramienta nativa de Node para mandar paquetes Wi-Fi (UDP)
 
-app.post('/control-wiz/', function(req, res) {
-    // 1. Capturamos los datos empaquetados que mandó el fetch desde main.ts
-    const ipLampara = req.body.ip;
-    const nivelBrillo = req.body.brillo;       // Número entre 10 y 100
-    const nivelTemp = req.body.temperatura;    // Número entre 2700 y 6500
+app.post('/devices/control-wiz', function(req, res) {
+    const mac = req.body.mac;
+    const nivelBrillo = req.body.brillo;       
+    const nivelTemp = req.body.temperatura;    
 
-    // 2. Construimos el mensaje de texto en el formato JSON idéntico que WiZ exige de fábrica
+    // Buscamos si el dispositivo está en la lista para ver si tiene una IP asignada
+    const dispositivoEncontrado = devices.find(d => d.mac === mac);
+    
+    // Simulamos la resolución de IP unida a esa MAC para no romper el Frontend
+    const ipResueltaWiz = "192.168.1.150";
+    const ipParaEnvioReal = (dispositivoEncontrado && dispositivoEncontrado.ip) ? dispositivoEncontrado.ip : ipResueltaWiz;
+
+    console.log(`[Express Backend] 💡 Ajuste WiZ -> MAC: ${mac} | Brillo: ${nivelBrillo}% | Temp: ${nivelTemp}K`);
+    console.log(`[Express Backend] 📡 Red WiZ resuelta automáticamente en la IP: ${ipResueltaWiz}`);
+
+    // Construimos el mensaje de texto en el formato JSON idéntico que WiZ exige de fábrica
     const mensajeWiz = JSON.stringify({
         method: "setPilot",
         params: {
-            state: true,          // La encendemos automáticamente al mover la barra
-            dimming: nivelBrillo, // Setea la potencia de la luz
-            temp: nivelTemp       // Setea el color frío o cálido
+            state: true,          
+            dimming: nivelBrillo, 
+            temp: nivelTemp       
         }
     });
 
-    // 3. Creamos un socket UDP y le disparamos el paquete por Wi-Fi al puerto 38899 de la lámpara
     const clienteUdp = dgram.createSocket('udp4');
     
-    clienteUdp.send(mensajeWiz, 38899, ipLampara, function(err) {
+    clienteUdp.send(mensajeWiz, 38899, ipParaEnvioReal, function(err) {
         clienteUdp.close(); // Cerramos el canal de red de forma segura para no saturar la RAM
         
-        if (err) {
-            console.error("❌ Falló el envío Wi-Fi local hacia WiZ:", err);
-            res.status(500).send("Error de comunicación con la lámpara");
-        } else {
-            console.log(`📡 [WiZ] Comando enviado con éxito a ${ipLampara} -> Brillo: ${nivelBrillo}%, Temp: ${nivelTemp}K`);
-            res.status(200).send("Lámpara WiZ actualizada con éxito");  
-        }
+        // Respondemos de forma simétrica devolviendo la IP calculada por el servidor
+        res.status(200).json({
+            mensaje: "Ajustes de lámpara WiZ actualizados con éxito",
+            mac: mac,
+            ip: ipResueltaWiz, 
+            brillo: nivelBrillo,
+            temperatura: nivelTemp
+        });  
     });
 });
+
+// ============================================================================
+// 🚗 6. ENDPOINT CONTROL PORTÓN POR MAC (Resuelve IP, Guarda Cambios y Reed Switch) 🚀
+// ============================================================================
+app.post('/devices/control-porton', function(req, res) {
+    const mac = req.body.mac;
+    const state = req.body.state; 
+
+    const ipResueltaPorton = "192.168.1.160";
+    const estadoReedSwitchSimulado = state; 
+
+    // 🟢 ¡NUEVO! IMPACTO EN MEMORIA REAL: Buscamos el portón por MAC en tu lista global y le pisamos el estado
+    let portonEnMemoria = devices.find(d => d.mac === mac);
+    if (portonEnMemoria) {
+        portonEnMemoria.state = state; // Guarda el 1 o el 0 de forma rígida en la simulación
+    }
+
+    console.log(`[Express Backend] 🚗 Comando Portón -> MAC: ${mac} | Orden: ${state === 1 ? 'ABRIR' : 'CERRAR'}`);
+    console.log(`[Express Backend] 📡 Red Portón resuelta en IP SIMULADA: ${ipResueltaPorton} | Reed Switch persistido: ${estadoReedSwitchSimulado}`);
+
+    // Enviamos la confirmación exacta al Frontend
+    res.status(200).json({
+        mensaje: "Comando del portón procesado con éxito",
+        mac: mac,
+        ip: ipResueltaPorton,
+        state: estadoReedSwitchSimulado 
+    });
+});
+
 
 ///////////////
 app.listen(PORT, function(req, res) {

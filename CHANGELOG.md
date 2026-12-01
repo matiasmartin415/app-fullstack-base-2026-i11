@@ -35,7 +35,14 @@ Modifiqué lo hecho de lamparas Wiz de acuerdo a lo qu dice profesor:
 -Cambio fetch por funcion XMLHttpRequest según lo que dijo profesor 
 -en Index.js coloco endpoint para GET y POST para obtener dispositivos ó sumar nuevo dispositivo
 
-
+#28/11/2026
+-COmo sugiere profesor, imagenes de tipos de dispositivos en carpeta static/images.
+-Implemento barra "range" para utilizar en lamparas Wiz (dimmerizables). Todavia no implemento pero podria usar algo similar para cortinas y/o ventilador.
+-Para disposit. nuevo sea lampara comun, ventilador y lampara Wiz, que cree switch on-off con indicador de estado (como ejemplo de profesor).
+-Para el caso lampara WIz además, cree barra de 0 a 100 (potencia, intensidad).
+-Para el caso porton, cree pulsadores de abrir y cerrar y también un indicador de estado de sreed switch del porton (indica on cuando el porton está completamente cerrado)
+-Compruebo desde inspector y consola del navegador funcionen todos correctamente. Desde celular también funciona.
+-Las lamparas wiz y el porton exigen sí o sí cargar MAC
 
 # DAW Base App - Changes Log
 

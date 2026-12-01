@@ -1,10 +1,12 @@
-class LamparaWiz {
-    private ip: string;
+// 🧱 CLASE HIJA: Hereda del molde base Device🚀
+class LamparaWiz extends Device {
+    
     private brillo: number = 100;
     private temperatura: number = 4000;
 
     constructor(ipDeLaLampara: string) {
-        this.ip = ipDeLaLampara; 
+        super(); // Invoca el constructor del padre en TypeScript
+        this.ip = ipDeLaLampara; // Asigna el valor al atributo "ip" heredado del padre Device
     }
 
     public cambiarAjustes(nuevoBrillo: number, nuevaTemp: number): void {
@@ -13,10 +15,8 @@ class LamparaWiz {
 
         console.log(`[POO] Enviando orden a lámpara WiZ en ${this.ip}. Brillo: ${this.brillo}%, Temp: ${this.temperatura}K`);
 
-        // 1. Cambiado Fetch por XMLHttpRequest nativo (Exigencia de la cátedra)
         const consultaWiz: XMLHttpRequest = new XMLHttpRequest();
         
-        // 2. Configurar el callback para escuchar la respuesta asíncrona
         consultaWiz.onreadystatechange = () => {
             if (consultaWiz.readyState === 4) {
                 if (consultaWiz.status === 200) {
@@ -28,13 +28,14 @@ class LamparaWiz {
         };
 
         // 3. Abrir el canal apuntando al endpoint de control del backend Express
-        consultaWiz.open("POST", "http://localhost:8000/control-wiz/", true);
+        // 🛠️ ANTERIOR (Ruta absoluta fija):
+         //consultaWiz.open("POST", "http://localhost:8000/devices/control-wiz", true);
+        consultaWiz.open("POST", "/devices/control-wiz", true);
+
+        // 🟢 NUEVO (Ruta relativa automática para red local, celular y Docker sin romper enlaces):
+        //consultaWiz.open("POST", "/control-wiz", true);
         
-        // Encabezado de red obligatorio para avisar que viaja un JSON
-
         consultaWiz.setRequestHeader("Content-Type", "application/json");
-
-        // 4. Enviar el cartero con los parámetros empaquetados en un String
         consultaWiz.send(JSON.stringify({
             ip: this.ip,
             brillo: this.brillo,
