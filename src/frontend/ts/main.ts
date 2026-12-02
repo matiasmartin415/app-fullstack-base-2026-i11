@@ -75,13 +75,26 @@ class Main implements EventListenerObject {
 
             this.cambiarEstadoBackend(disp);
         } 
-        // 🚨 2. ADUANA DE BARRAS DESLIZANTES (Intensidad WiZ Tipo 3)
+
+        // 🚨 2. ADUANA DE BARRAS DESLIZANTES (Intensidad WiZ Tipo 3 - 100% Dinámica)
         else if (elementoClickeado.id.startsWith("range_")) {
             let slider = elementoClickeado as HTMLInputElement;
             let idDispositivo: number = parseInt(slider.id.substring(6)); 
             let valorIntensidad: number = parseInt(slider.value); 
-            console.log(`[Slider WiZ] ID ${idDispositivo} cambió intensidad a: ${valorIntensidad}%`);
+            
+            // 🟢 EXTRACTOR DINÁMICO: Lee la MAC que inyectamos en el HTML
+            let macReal: string = slider.getAttribute("data-mac") || "00:00:00:00:00:00";
+
+            console.log(`[Slider WiZ] ID ${idDispositivo} | MAC Real: ${macReal} | Intensidad: ${valorIntensidad}%`);
+
+            // 🚀 INSTANCIACIÓN POO REAL: Nace el objeto con los datos genuinos de tu base de datos
+            let luzWiz: LamparaWiz = new LamparaWiz(macReal);
+            luzWiz.id = idDispositivo;
+            
+            // 📡 Se dispara el método especializado de tu clase hija
+            luzWiz.cambiarAjustes(valorIntensidad, 4000);
         }
+
         // 🚨 3. ¡REINCORPORADO ACÁ! PULSADOR ABRIR PORTÓN (Tipo 4) 🚗🟢
         else if (elementoClickeado.id.startsWith("btn_abrir_")) {
             let idDispositivo: number = parseInt(elementoClickeado.id.substring(10)); // Corta "btn_abrir_"
@@ -205,7 +218,9 @@ class Main implements EventListenerObject {
                                         <span class="titulo" style="font-weight: bold; display: block; font-size: 1.1rem;">${s.name} (WiZ)</span>
                                         <p style="margin: 0; color: #616161;">${s.description}</p>
                                         <div class="range-field" style="margin-top: 5px; padding: 0;">
-                                            <input type="range" id="range_${s.id}" min="0" max="100" value="50">
+                                            <!-- 🟢 NUEVO: data-mac inyectado dinámicamente y value sincronizado con s.state -->
+                                            <input type="range" id="range_${s.id}" data-mac="${s.mac}" min="0" max="100" value="${s.state}">
+                                  
                                         </div>
                                      </div>`;
                         } 
