@@ -84,22 +84,54 @@ app.get('/devices/', function(req, res, next) {
     });
 });
 
-// 👇 3. NUEVA RUTA DE ALTA: Recibe el JSON del formulario y lo guarda en MySQL
+// 👇 3. NUEVA RUTA DE ALTA BLINDADA: Valida Nombre y MAC únicos en MySQL
 app.post('/devices/add', function(req, res) {
     const { name, description, type, state, ip, mac } = req.body;
     
-    const query = "INSERT INTO Devices (name, description, type, state, ip, mac) VALUES (?, ?, ?, ?, ?, ?)";
+    // 🚨 CONTROL 1: Validamos que el nombre no venga vacío
+    if (!name || name.trim() === "") {
+        return res.status(400).json({ mensaje: "Error: El nombre del dispositivo es obligatorio." });
+    }
+
+    // 🚨 CONTROL 2: Ir a MySQL a verificar si el Nombre o la MAC ya existen
+    // Usamos OR para chequear ambos campos en una sola consulta eficiente
+    const queryVerificar = "SELECT name, mac FROM Devices WHERE name = ? OR (mac = ? AND mac IS NOT NULL AND mac != '')";
     
-    utils.query(query, [name, description, type, state, ip, mac], function(err, result) {
-        if (err) {
-            console.error("❌ Error al insertar en MySQL:", err);
-            return res.status(500).send("Error al guardar dispositivo");
+    utils.query(queryVerificar, [name.trim(), mac ? mac.trim() : ''], function(errCheck, rows) {
+        if (errCheck) {
+            console.error("❌ Error al verificar duplicados en MySQL:", errCheck);
+            return res.status(500).send("Error interno del servidor");
         }
+
+        // Si el SELECT trajo filas, significa que hay un conflicto de duplicados
+        if (rows && rows.length > 0) {
+            const duplicado = rows[0];
+            
+            if (duplicado.name === name.trim()) {
+                console.warn(`⚠️ [Express] Registro rechazado: El nombre "${name}" ya existe.`);
+                return res.status(409).json({ mensaje: "Error: Ya existe un dispositivo registrado con ese mismo nombre." });
+            } 
+            else {
+                console.warn(`⚠️ [Express] Registro rechazado: La MAC "${mac}" ya está asignada.`);
+                return res.status(409).json({ mensaje: "Error: Ya existe un dispositivo registrado con esa dirección MAC." });
+            }
+        }
+
+        // 🟢 ÉXITO: Si pasó los controles, guardamos de forma persistente en MySQL
+        const queryInsertar = "INSERT INTO Devices (name, description, type, state, ip, mac) VALUES (?, ?, ?, ?, ?, ?)";
         
-        console.log(`➕ [MySQL] Dispositivo sumado -> ID: ${result.insertId}`);
-        res.status(201).json({ mensaje: "Registrado con éxito", id: result.insertId });
+        utils.query(queryInsertar, [name.trim(), description, type, state, ip, mac ? mac.trim() : null], function(errInsert, result) {
+            if (errInsert) {
+                console.error("❌ Error al insertar en MySQL:", errInsert);
+                return res.status(500).send("Error al guardar dispositivo");
+            }
+            
+            console.log(`➕ [MySQL] Dispositivo único guardado con éxito -> ID: ${result.insertId} | Nombre: ${name}`);
+            res.status(201).json({ mensaje: "Registrado con éxito", id: result.insertId });
+        });
     });
 });
+
 
 // 🟢 4. RUTA UNIVERSAL DE INTERRUPTORES ON/OFF (Actualiza el estado real en MySQL)
 app.post('/devices/update-state', function(req, res) {

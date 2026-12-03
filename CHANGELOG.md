@@ -44,6 +44,15 @@ Modifiqué lo hecho de lamparas Wiz de acuerdo a lo qu dice profesor:
 -Compruebo desde inspector y consola del navegador funcionen todos correctamente. Desde celular también funciona.
 -Las lamparas wiz y el porton exigen sí o sí cargar MAC
 
+#01/12/2026
+Creo archivos .ts para:porton, lamparawiz, lampara comun y persinana. Dentro de back, index.ts simulo condiciones y estados de los dispositivos para ver envio de front y respuestas back
+
+#02/12/2026
+En main.ts: 1-Configure inyeccion etiqueta html con mac. 2-Detecto click o slider para disparar pedido a lamparaWiz.ts. EN back, index.js ajuste para que endpoint reciba mac y no ip. Devuelve mac, ip, brillo, intensidad
+
+#03/12/2026
+Sume archivo persiana.ts (con control posicion) y luego de renegar bastante logré el slider funcione (front enviaba pero no respondia servidor) faltaba agregar persiana.ts en encabezado html (faltaba poner script de la clase persiana. Tampoco tenia script de porton pero por alguna razon que desconozco funcionaba igual el porton)
+
 # DAW Base App - Changes Log
 
 All notable changes to this project will be documented in this file.
