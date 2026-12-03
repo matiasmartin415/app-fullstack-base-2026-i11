@@ -76,24 +76,63 @@ class Main implements EventListenerObject {
             this.cambiarEstadoBackend(disp);
         } 
 
-        // 🚨 2. ADUANA DE BARRAS DESLIZANTES (Intensidad WiZ Tipo 3 - 100% Dinámica)
+        // 🚨 2. ADUANA DE BARRAS DESLIZANTES (Estructura Escalable y Explícita por Tipo)
         else if (elementoClickeado.id.startsWith("range_")) {
             let slider = elementoClickeado as HTMLInputElement;
-            let idDispositivo: number = parseInt(slider.id.substring(6)); 
+            let idDispositivo: number = parseInt(slider.id.substring(6)); // Corta "range_"
             let valorIntensidad: number = parseInt(slider.value); 
             
-            // 🟢 EXTRACTOR DINÁMICO: Lee la MAC que inyectamos en el HTML
+            // 🟢 EXTRACTOR DINÁMICO: Recupera la MAC de la base de datos
             let macReal: string = slider.getAttribute("data-mac") || "00:00:00:00:00:00";
-
-            console.log(`[Slider WiZ] ID ${idDispositivo} | MAC Real: ${macReal} | Intensidad: ${valorIntensidad}%`);
-
-            // 🚀 INSTANCIACIÓN POO REAL: Nace el objeto con los datos genuinos de tu base de datos
-            let luzWiz: LamparaWiz = new LamparaWiz(macReal);
-            luzWiz.id = idDispositivo;
             
-            // 📡 Se dispara el método especializado de tu clase hija
-            luzWiz.cambiarAjustes(valorIntensidad, 4000);
+            // 🔍 DETECTOR BLINDADO: Leemos el tipo real mirando el código HTML de su tarjeta contenedora
+            let tipoReal: number = 0;
+            let tarjetaContenedora = slider.closest('.collection-item');
+            
+            if (tarjetaContenedora) {
+                if (tarjetaContenedora.innerHTML.includes("(Persiana)")) {
+                    tipoReal = 5;
+                } else if (tarjetaContenedora.innerHTML.includes("(WiZ)")) {
+                    tipoReal = 3;
+                }
+                // 💡 El día de mañana sumás otro acá de forma limpísima:
+                // else if (tarjetaContenedora.innerHTML.includes("(Dimmer)")) { tipoReal = 6; }
+            }
+
+            // ============================================================================
+            // 🔀 BIFURCACIÓN ESTRICTA POR HARDWARE
+            // ============================================================================
+            
+            // 🪟 CONDICIONAL EXPLICITO 1: PERSIANA (Tipo 5)
+            if (tipoReal === 5) {
+                console.log(`[Slider Persiana] 🪟 ID: ${idDispositivo} | MAC: ${macReal} | Posición: ${valorIntensidad}%`);
+                
+                // Instanciación formal POO usando tu persiana.ts
+                let miPersiana: Persiana = new Persiana(macReal);
+                miPersiana.id = idDispositivo;
+                
+                // Gatilla su cartero asincrónico exclusivo hacia /devices/control-persiana
+                miPersiana.cambiarPosicion(valorIntensidad);
+            } 
+            
+            // 💡 CONDICIONAL EXPLICITO 2: LÁMPARA WIZ (Tipo 3)
+            else if (tipoReal === 3) {
+                console.log(`[Slider WiZ] 💡 ID: ${idDispositivo} | MAC: ${macReal} | Brillo: ${valorIntensidad}%`);
+
+                // Instanciación formal POO usando tu lamparaWiz.ts
+                let luzWiz: LamparaWiz = new LamparaWiz(macReal);
+                luzWiz.id = idDispositivo;
+                
+                // Gatilla su cartero asincrónico original hacia /devices/control-wiz
+                luzWiz.cambiarAjustes(valorIntensidad, 4000);
+            }
+            
+            // 🚫 CONTROL DE SEGURIDAD: Evita cuelgues si hay un slider extraño en el HTML
+            else {
+                console.warn(`⚠️ [Aduana Sliders] Se detectó un range_ con ID ${idDispositivo} pero no coincide con ningún tipo conocido.`);
+            }
         }
+
 
         // 🚨 3. ¡REINCORPORADO ACÁ! PULSADOR ABRIR PORTÓN (Tipo 4) 🚗🟢
         else if (elementoClickeado.id.startsWith("btn_abrir_")) {
@@ -195,12 +234,12 @@ class Main implements EventListenerObject {
                     // 📥 Pescamos el listado real (Lampara 1 y Ventilador 1) del index.ts 🚀
                     let devices: Array<Device> = JSON.parse(consultaGet.responseText);
                      
-                    // 🔍 BUCLE FOR PRINCIPAL DE RENDERIZADO VISUAL
+                       // 🔍 BUCLE FOR PRINCIPAL DE RENDERIZADO VISUAL (Restaurado y Conectado)
                     for (let s of devices) {
                         let item: string = `<li class="collection-item avatar" style="display: flex; align-items: center;">`;
                             
                         if (s.type == 1) {
-                            // Lámpara Común (Amarilla)
+                            // Lámpara Común (Amarilla) - Intacto
                             item += `<div class="circle" style="width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; background-color: #fbc02d; position: absolute; left: 15px; overflow: hidden;">
                                         <img src="./static/images/lightbulb.png" alt="" style="width: 75%; height: 75%; object-fit: contain;">
                                      </div>
@@ -210,7 +249,7 @@ class Main implements EventListenerObject {
                                      </div>`;
                         } 
                         else if (s.type === 3) {
-                            // 🔮 Lámpara WiZ: Barra deslizante HTML5 Range oficial dentro de un DIV limpio
+                            // 🔮 Lámpara WiZ: Con su Slider e IP/MAC intactos
                             item += `<div class="circle" style="width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; background-color: #1565c0; position: absolute; left: 15px; overflow: hidden;">
                                         <img src="./static/images/lightbulb.png" alt="" style="width: 75%; height: 75%; object-fit: contain; filter: hue-rotate(195deg) saturate(200%);">
                                      </div>
@@ -218,14 +257,12 @@ class Main implements EventListenerObject {
                                         <span class="titulo" style="font-weight: bold; display: block; font-size: 1.1rem;">${s.name} (WiZ)</span>
                                         <p style="margin: 0; color: #616161;">${s.description}</p>
                                         <div class="range-field" style="margin-top: 5px; padding: 0;">
-                                            <!-- 🟢 NUEVO: data-mac inyectado dinámicamente y value sincronizado con s.state -->
-                                            <input type="range" id="range_${s.id}" data-mac="${s.mac}" min="0" max="100" value="${s.state}">
-                                  
+                                            <input type="range" id="range_${s.id}" data-mac="${s.mac}" data-type="${s.type}" min="0" max="100" value="${s.state}">
                                         </div>
                                      </div>`;
                         } 
                         else if (s.type == 2) {
-                            // Ventilador de Aspas (Gris)
+                            // Ventilador de Aspas (Gris) - Intacto
                             item += `<div class="circle" style="width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; background-color: #e0e0e0; position: absolute; left: 15px; overflow: hidden;">
                                         <img src="./static/images/fan.png" alt="" style="width: 80%; height: 80%; object-fit: contain;">
                                      </div>
@@ -235,17 +272,16 @@ class Main implements EventListenerObject {
                                      </div>`;
                         } 
                         else if (s.type == 4) {
-                            // 🚗 Portón Automatizado / Cochera (Verde con Pulsadores e Indicador)
+                            // 🚗 Portón Automatizado / Cochera - Intacto
                             let textoEstado: string = "";
                             let colorEstado: string = "";
 
-                            // Evaluación numérica estricta para evitar errores de tipo TS2367
                             if (s.state === 1) {
                                 textoEstado = "🟢 ABIERTO (Sensor Reed Switch)";
-                                colorEstado = "#2e7d32"; // Verde
+                                colorEstado = "#2e7d32"; 
                             } else {
                                 textoEstado = "🔴 CERRADO (Sensor Reed Switch)";
-                                colorEstado = "#c62828"; // Rojo
+                                colorEstado = "#c62828"; 
                             }
 
                             item += `<div class="circle" style="width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; background-color: #2e7d32; position: absolute; left: 15px; overflow: hidden;">
@@ -257,17 +293,30 @@ class Main implements EventListenerObject {
                                         <span style="font-weight: bold; font-size: 0.85rem; color: ${colorEstado}; display: block; margin-top: 4px;">${textoEstado}</span>
                                      </div>`;
                         }
+                        else if (s.type == 5) {
+                            // 🪟 Persiana Analógica: Agregada limpiamente en la hilera del dibujo principal
+                            item += `<div class="circle" style="width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; background-color: #7e57c2; position: absolute; left: 15px; overflow: hidden;">
+                                        <i class="material-icons" style="color: white;">blinds</i>
+                                     </div>
+                                     <div style="margin-left: 60px; width: 55%;">
+                                        <span class="titulo" style="font-weight: bold; display: block; font-size: 1.1rem;">${s.name} (Persiana)</span>
+                                        <p style="margin: 0; color: #616161;">${s.description}</p>
+                                        <div class="range-field" style="margin-top: 5px; padding: 0;">
+                                            <input type="range" id="range_${s.id}" data-mac="${s.mac}" data-type="${s.type}" min="0" max="100" value="${s.state}">
+                                        </div>
+                                     </div>`;
+                        }
 
-                        // 🎛️ 2. INYECCIÓN DE CONTROLES LATERALES DERECHOS SEGÚN CORRESPONDA
+                        // 🎛️ 2. INYECCIÓN DE CONTROLES LATERALES DERECHOS REPARADO
                         if (s.type == 4) {
-                            // Dos botones pulsadores compactos para el portón
+                            // Botones pulsadores compactos exclusivos para el portón
                             item += `
                                 <div class="secondary-content" style="position: absolute; right: 15px; top: 20px; display: flex; gap: 8px;">
                                     <button id="btn_abrir_${s.id}" class="btn-small waves-effect waves-light green" style="font-weight: bold; padding: 0 12px;">ABRIR</button>
                                     <button id="btn_cerrar_${s.id}" class="btn-small waves-effect waves-light red" style="font-weight: bold; padding: 0 12px;">CERRAR</button>
                                 </div>`;
                         } else {
-                            // Interruptor universal On/Off para lámparas comunes, WiZ y ventiladores
+                            // 🟢 RESTAURADO CON ÉXITO: El interruptor On/Off vuelve a estar disponible para tus lámparas, ventiladores y la WiZ (Tipo 3)
                             item += `
                                 <a href="#!" class="secondary-content" style="position: absolute; right: 15px; top: 25px;">
                                     <div class="switch">
@@ -281,9 +330,11 @@ class Main implements EventListenerObject {
                                 </a>`;
                         }
 
+                        // Cerramos el ítem de la colección y lo volcamos a la pantalla
                         item += `</li>`;
-                        ul.innerHTML += item;
-                    } // 🔒 Cierre del bucle principal for
+                        ul.innerHTML += item; 
+                    }
+
 
                 
                     // 🎧 EL SEGUNDO BUCLE OBLIGATORIO: Conecta las escuchas a todos los controles dinámicos
@@ -311,6 +362,13 @@ class Main implements EventListenerObject {
                             let btnCerrar = document.getElementById(`btn_cerrar_${s.id}`) as HTMLButtonElement;
                             if (btnCerrar) btnCerrar.addEventListener("click", this);
                         }
+
+                        if (s.type === 5) {
+                            let slider: HTMLInputElement = document.getElementById("range_" + s.id) as HTMLInputElement;
+                            // Usamos "input" para que transmita en vivo mientras arrastrás (o "change" si preferís al soltar)
+                            if (slider) slider.addEventListener("change", this);
+                        }
+
                     }
                     // ====================================================================
 
