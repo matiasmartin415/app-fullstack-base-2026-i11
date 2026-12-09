@@ -52,6 +52,24 @@ En main.ts: 1-Configure inyeccion etiqueta html con mac. 2-Detecto click o slide
 
 #03/12/2026
 Sume archivo persiana.ts (con control posicion) y luego de renegar bastante logré el slider funcione (front enviaba pero no respondia servidor) faltaba agregar persiana.ts en encabezado html (faltaba poner script de la clase persiana. Tampoco tenia script de porton pero por alguna razon que desconozco funcionaba igual el porton)
+Implementé usar Mysql y puse condicion para no permita repetir nombre y que campo nombre no venga vacio y Mac dispositivo nuevo no se repita.
+
+#04/12/2026
+Ahora quiero agregar mas condiciones para guardar nuevo dispositivo (que el id sea correlativo, evitar manupilacion frontend)(falta)
+Además quiero agregar condicion de que campo tipo no venga vacio (lo tengo implementado pero en frontend creo).(falta)
+Además, quiero proceso borrar dispositivo desde navegador solo sea permitido con el ingreso password o clave (falta)
+Pensándolo mejor, prefiero hacer primero un proceso para desactivar dispositivo en vez de borrar.
+Implementé botón fijo que permite desctivar dispositivo que se seleccione de la lista. Encontré que se puede configurar listener global que escuche todo, switchs, sliders, pulsadores.(agregué columna a Mysql Devices, campo: Activo). Para activarlo lo hago manualmente desde Mysql.
+
+#06/12/2026
+Limpié index.js delegando a mysql-manager.js
+Limpié main.js delegando a render.ts
+Reutilizo area texto, para mostrar mensaje envio front y respuesta back (implementé para switchs y para activado/desactivado) Desde el punto de vista usuario no corresponde ya q estoy mostrando informacion (seguridad). Desde el punto de vista del desarrollador podría ser útil.
+
+#09/12/2026
+Ajusté para utilizar toast de materilice para mensajes de envio hacia servidor y respuesta de éste (paralelo a text-area)(solo controles a la derecha de etiquetas, switchs y pulsadores): Me falta mensajes para controles sliders.
+Ajusté para boton para Dasactivar dispositivo tambien cumpla funcion de Activar dispositivo (tuve q ajustar desbloqueo de cliks de dispositivos desactivados y además bloquear click de controles sobre dispositivos desactivados)
+Listo, ya modifiqué mysql-manager para slider lamparaWiz y persiana con toast.
 
 # DAW Base App - Changes Log
 

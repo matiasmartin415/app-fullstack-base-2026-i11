@@ -12,6 +12,7 @@
       <script type="text/javascript" src="js/persiana.js"></script> <!-- 🟢 ¡AGREGA ESTA LÍNEA ACÁ! -->
       <script type="text/javascript" src="js/porton.js"></script> <!-- 🟢 ¡AGREGA ESTA LÍNEA ACÁ! -->
       
+      <script type="text/javascript" src="js/render.js"></script> 
       
       <script type="text/javascript" src="js/main.js"></script>
 
@@ -36,9 +37,13 @@
                 
                 <!-- Tu bloque original intacto -->
                 <div class="row">
+                <div class="row">
                     <div class="input-field col s12 m12 l12 xl12">
-                        <textarea id="textarea_1" class="materialize-textarea" style="height: 150px;"></textarea>
+                        <!-- 🟢 REAPLASTADO BLINDADO: Clavamos 40px fijos inamovibles con !important en todo -->
+                        <textarea id="textarea_1" class="materialize-textarea" 
+                                  style="height: 40px !important; min-height: 40px !important; max-height: 40px !important; padding: 5px 0 !important; overflow-y: hidden !important;"></textarea>
                     </div>
+
                     <div class="col s12">
                         <div id="mensaje_ayuda" style="font-weight: bold; margin-top: 5px; margin-bottom: 10px;"></div>
                         <button class="btn waves-effect waves-light button-view" onclick="SayHello();" name="hello_button">PRESS ME</button>
@@ -107,10 +112,18 @@
                 <div class="row" style="margin-top: 20px;">
                     <div class="col s12">
 
-                                <!-- 🎯 ¡ACÁ ESTÁ EL BOTÓN CON SU ID VINCULADO! -->
-                        <button id="btn-mostrar-formulario" class="btn waves-effect waves-light green right" style="margin-bottom: 10px;">
-                            Nuevo Dispositivo
-                        </button>
+                        <!-- 🟢 GRUPO DE BOTONES SUPERIORES ALINEADOS A LA DERECHA -->
+                        <div class="right" style="margin-bottom: 10px; display: flex; gap: 10px;">
+                            <!-- 🎛️ NUEVO BOTÓN DINÁMICO ÚNICO: Controla el estado lógico en MySQL -->
+                            <button id="btn-toggle-dispositivo" class="btn waves-effect waves-light grey" disabled style="font-weight: bold;">
+                                Seleccione un Equipo
+                            </button>
+
+                            <!-- Tu botón verde original intacto, metido en la misma hilera -->
+                            <button id="btn-mostrar-formulario" class="btn waves-effect waves-light green">
+                                Nuevo Dispositivo
+                            </button>
+                        </div>
 
                         <h4 style="color: #124580; font-weight: bold;">📋 Dispositivos en el Servidor</h4>
                         <ul id="dFormulario" class="collection white z-depth-1" style="border-radius: 8px;">

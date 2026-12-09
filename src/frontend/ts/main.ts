@@ -1,3 +1,6 @@
+
+declare var M: any; // 🟢 Va en la línea 1 de tu main.ts para habilitar el objeto global
+
 // ============================================================================
 // 📑 PRIMERAS FUNCIONES (SayHello, ClearText y Validaciones de texto iniciales)
 // ============================================================================
@@ -46,6 +49,12 @@ class Main implements EventListenerObject {
     private txtDescripcion: HTMLInputElement;
     private txtMac: HTMLInputElement; 
     private lblMensaje: HTMLParagraphElement;
+
+        // ============================================================================
+    // 🟢 PEGÁ LAS DOS VARIABLES EXACTAMENTE ACÁ ABAJO:
+    // ============================================================================
+    private idSeleccionadoParaToggle: number | null = null;
+    private estadoActivoSeleccionado: number | null = null;
 
     constructor() {
         this.panelFormulario = document.getElementById("contenedor-formulario-alta") as HTMLDivElement;
@@ -154,6 +163,43 @@ class Main implements EventListenerObject {
             disp.state = 0; // 0 = Orden de cerrar
             this.cambiarEstadoBackend(disp);
         }
+
+        // ============================================================================
+        // 🟢 PEGÁ LA NUEVA ADUANA 4.5 EXACTAMENTE ACÁ ADENTRO:
+        // ============================================================================
+        else if (elementoClickeado.closest('.collection-item')) {
+            let tarjeta = elementoClickeado.closest('.collection-item') as HTMLElement;
+            let inputInterno = tarjeta.querySelector('input');
+            
+            if (inputInterno) {
+                let idExtraido = parseInt(inputInterno.id.replace("range_", "").replace("cb_", ""));
+                this.idSeleccionadoParaToggle = idExtraido;
+
+                // Detectamos el estado visual por la opacidad del style inyectado en el for
+                let estaInactivo = tarjeta.style.opacity === "0.65" || tarjeta.getAttribute("style")?.includes("opacity: 0.65") || false;
+                this.estadoActivoSeleccionado = estaInactivo ? 0 : 1;
+
+                console.log(`[Selección] ID ${idExtraido} marcado. Estado actual: ${this.estadoActivoSeleccionado === 1 ? 'ACTIVO' : 'INACTIVO'}`);
+
+                // Foco visual: despintamos marcos anteriores y asignamos marco azul de foco al actual
+                document.querySelectorAll('.collection-item').forEach(li => (li as HTMLElement).style.border = "none");
+                tarjeta.style.border = "2px solid #124580";
+
+                // Mutamos el botón superior dinámico al instante
+                let btnToggle = document.getElementById("btn-toggle-dispositivo") as HTMLButtonElement;
+                if (btnToggle) {
+                    btnToggle.disabled = false;
+                    if (this.estadoActivoSeleccionado === 1) {
+                        btnToggle.innerText = "Desactivar Equipo";
+                        btnToggle.className = "btn waves-effect waves-light orange";
+                    } else {
+                        btnToggle.innerText = "Activar Equipo";
+                        btnToggle.className = "btn waves-effect waves-light green";
+                    }
+                }
+            }
+        }
+
         // 🟢 5. FILTROS ESTÁTICOS: Controles del panel del formulario alta (Funcionando impecable)
         else if (elementoClickeado.id === "btn-mostrar-formulario") {
             if (this.panelFormulario) this.panelFormulario.hidden = false;
@@ -162,20 +208,63 @@ class Main implements EventListenerObject {
             if (this.panelFormulario) this.panelFormulario.hidden = true;
             if (this.lblMensaje) this.lblMensaje.innerText = ""; 
         }
+
+        // ============================================================================
+        // 🟢 EL FRENO DE MANO QUE FALTABA: Si clickea el botón toggle, frena el refresco
+        // ============================================================================
+        else if (elementoClickeado.id === "btn-toggle-dispositivo") {
+            // Retornamos vacío para que no ejecute el else de abajo y deje trabajar al botón libre
+            return;
+        }
+
         else {
             this.buscarDevices();
         }
     }
 
-
-
-
     private cambiarEstadoBackend(disp: Device): void {
+        let consolaVisual = document.getElementById("textarea_1") as HTMLTextAreaElement;
+
+        if (consolaVisual) {
+            // 🟢 Tu log original en la caja de siempre
+            consolaVisual.value += `\n[OUT] 📤 Enviando orden de cambio de estado hacia el servidor...`;
+            consolaVisual.scrollTop = consolaVisual.scrollHeight;
+        }
+
+        // 📤 TOAST DE SALIDA: Sumamos el globo gris flotante en paralelo
+        M.toast({
+            html: '📤 Enviando orden hacia el servidor...',
+            displayLength: 2000,
+            classes: 'rounded grey darken-3'
+        });
+
         let consulta: XMLHttpRequest = new XMLHttpRequest();
+
+        consulta.onreadystatechange = () => {
+            if (consulta.readyState === 4 && consulta.status === 200) {
+                if (consolaVisual) {
+                    // 🟢 PARSEAMOS LA RESPUESTA REAL DE NODE:
+                    let respuestaNode = JSON.parse(consulta.responseText);
+                    
+                    // Tu inyección original en la caja de siempre
+                    consolaVisual.value += `\nnode-backend-1  | ${respuestaNode.mensaje}`;
+                    consolaVisual.scrollTop = consolaVisual.scrollHeight;
+
+                    // 📥 TOAST DE ENTRADA: Sumamos el globo verde flotante con la respuesta legítima
+                    M.toast({
+                        html: `✅ Respuesta: ${respuestaNode.mensaje}`,
+                        displayLength: 3500,
+                        classes: 'rounded green darken-2'
+                    });
+                }
+            }
+        };
+
         consulta.open("POST", "/devices/update-state", true); 
         consulta.setRequestHeader("Content-Type", "application/json");
         consulta.send(JSON.stringify(disp));
     }
+
 
     public guardarNuevoDispositivo(evento: Event): void {
         evento.preventDefault(); 
@@ -222,7 +311,57 @@ class Main implements EventListenerObject {
         consultaPost.send(JSON.stringify(nuevoDispositivo));
     }
 
-        public buscarDevices(): void {
+    // 📡 DESPACHADOR ASINCRÓNICO TOGGLE: Cambia el bit activo (1 o 0) de forma rígida en MySQL
+    public ejecutarToggleEstado(): void {
+        if (this.idSeleccionadoParaToggle === null || this.estadoActivoSeleccionado === null) return;
+
+        // 🟢 CABLE 1 (SALIDA): Captura el cuadro de la pantalla e imprime si se va a Activar o Desactivar
+        let consolaVisual = document.getElementById("textarea_1") as HTMLTextAreaElement;
+        if (consolaVisual) {
+            let accionTexto: string = this.estadoActivoSeleccionado === 1 ? 'DESACTIVAR' : 'ACTIVAR';
+            consolaVisual.value += `\n[OUT] 🔘 Solicitando ${accionTexto} para el Equipo ID: ${this.idSeleccionadoParaToggle}...`;
+            consolaVisual.scrollTop = consolaVisual.scrollHeight;
+        }
+
+        console.log(`[POO Toggle] Cambiando estado para ID: ${this.idSeleccionadoParaToggle}...`);
+
+        let nuevoEstadoLogico = this.estadoActivoSeleccionado === 1 ? 0 : 1;
+        let consultaToggle: XMLHttpRequest = new XMLHttpRequest();
+        
+        consultaToggle.onreadystatechange = () => {
+            if (consultaToggle.readyState === 4 && consultaToggle.status === 200) {
+                console.log("¡Estado modificado con éxito en MySQL!");
+                
+                // 🟢 CABLE 2 (ENTRADA): Al recibir el 200 OK del backend, estampamos la confirmación en el cuadro
+                if (consolaVisual) {
+                    let resultadoTexto: string = nuevoEstadoLogico === 0 ? 'DESACTIVADO (Tarjeta Gris)' : 'ACTIVADO (Tarjeta Blanca)';
+                    consolaVisual.value += `\n[IN]  ✅ ¡MySQL OK! El Equipo ID ${this.idSeleccionadoParaToggle} quedó ${resultadoTexto}.`;
+                    consolaVisual.scrollTop = consolaVisual.scrollHeight;
+                }
+                
+                this.idSeleccionadoParaToggle = null;
+                this.estadoActivoSeleccionado = null;
+                
+                let btnToggle = document.getElementById("btn-toggle-dispositivo") as HTMLButtonElement;
+                if (btnToggle) {
+                    btnToggle.innerText = "Seleccione un Equipo";
+                    btnToggle.className = "btn waves-effect waves-light grey";
+                    btnToggle.disabled = true;
+                }
+                this.buscarDevices(); 
+            }
+        };
+
+        consultaToggle.open("POST", "/devices/activar-desactivar", true);
+        consultaToggle.setRequestHeader("Content-Type", "application/json");
+        consultaToggle.send(JSON.stringify({ 
+            id: this.idSeleccionadoParaToggle,
+            nuevoEstado: nuevoEstadoLogico 
+        }));
+    }
+
+
+    public buscarDevices(): void {
         let consultaGet: XMLHttpRequest = new XMLHttpRequest();
         
         consultaGet.onreadystatechange = () => {
@@ -231,116 +370,17 @@ class Main implements EventListenerObject {
                 
                 if (ul) {
                     ul.innerHTML = ""; 
-                    // 📥 Pescamos el listado real (Lampara 1 y Ventilador 1) del index.ts 🚀
                     let devices: Array<Device> = JSON.parse(consultaGet.responseText);
-                     
-                       // 🔍 BUCLE FOR PRINCIPAL DE RENDERIZADO VISUAL (Restaurado y Conectado)
-                    for (let s of devices) {
-                        let item: string = `<li class="collection-item avatar" style="display: flex; align-items: center;">`;
-                            
-                        if (s.type == 1) {
-                            // Lámpara Común (Amarilla) - Intacto
-                            item += `<div class="circle" style="width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; background-color: #fbc02d; position: absolute; left: 15px; overflow: hidden;">
-                                        <img src="./static/images/lightbulb.png" alt="" style="width: 75%; height: 75%; object-fit: contain;">
-                                     </div>
-                                     <div style="margin-left: 60px;">
-                                        <span class="titulo" style="font-weight: bold; display: block; font-size: 1.1rem;">${s.name}</span>
-                                        <p style="margin: 0; color: #616161;">${s.description}</p>
-                                     </div>`;
-                        } 
-                        else if (s.type === 3) {
-                            // 🔮 Lámpara WiZ: Con su Slider e IP/MAC intactos
-                            item += `<div class="circle" style="width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; background-color: #1565c0; position: absolute; left: 15px; overflow: hidden;">
-                                        <img src="./static/images/lightbulb.png" alt="" style="width: 75%; height: 75%; object-fit: contain; filter: hue-rotate(195deg) saturate(200%);">
-                                     </div>
-                                     <div style="margin-left: 60px; width: 55%;">
-                                        <span class="titulo" style="font-weight: bold; display: block; font-size: 1.1rem;">${s.name} (WiZ)</span>
-                                        <p style="margin: 0; color: #616161;">${s.description}</p>
-                                        <div class="range-field" style="margin-top: 5px; padding: 0;">
-                                            <input type="range" id="range_${s.id}" data-mac="${s.mac}" data-type="${s.type}" min="0" max="100" value="${s.state}">
-                                        </div>
-                                     </div>`;
-                        } 
-                        else if (s.type == 2) {
-                            // Ventilador de Aspas (Gris) - Intacto
-                            item += `<div class="circle" style="width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; background-color: #e0e0e0; position: absolute; left: 15px; overflow: hidden;">
-                                        <img src="./static/images/fan.png" alt="" style="width: 80%; height: 80%; object-fit: contain;">
-                                     </div>
-                                     <div style="margin-left: 60px;">
-                                        <span class="titulo" style="font-weight: bold; display: block; font-size: 1.1rem;">${s.name}</span>
-                                        <p style="margin: 0; color: #616161;">${s.description}</p>
-                                     </div>`;
-                        } 
-                        else if (s.type == 4) {
-                            // 🚗 Portón Automatizado / Cochera - Intacto
-                            let textoEstado: string = "";
-                            let colorEstado: string = "";
+                    
+                    // 🎨 INSTANCIACIÓN POO: Creamos al dibujante en memoria
+                    let dibujante: RenderManager = new RenderManager();
 
-                            if (s.state === 1) {
-                                textoEstado = "🟢 ABIERTO (Sensor Reed Switch)";
-                                colorEstado = "#2e7d32"; 
-                            } else {
-                                textoEstado = "🔴 CERRADO (Sensor Reed Switch)";
-                                colorEstado = "#c62828"; 
-                            }
-
-                            item += `<div class="circle" style="width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; background-color: #2e7d32; position: absolute; left: 15px; overflow: hidden;">
-                                        <img src="./static/images/cochera.png" alt="" style="width: 75%; height: 75%; object-fit: contain;">
-                                     </div>
-                                     <div style="margin-left: 60px;">
-                                        <span class="titulo" style="font-weight: bold; display: block; font-size: 1.1rem;">${s.name}</span>
-                                        <p style="margin: 0; color: #616161;">${s.description}</p>
-                                        <span style="font-weight: bold; font-size: 0.85rem; color: ${colorEstado}; display: block; margin-top: 4px;">${textoEstado}</span>
-                                     </div>`;
-                        }
-                        else if (s.type == 5) {
-                            // 🪟 Persiana Analógica: Agregada limpiamente en la hilera del dibujo principal
-                            item += `<div class="circle" style="width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; background-color: #7e57c2; position: absolute; left: 15px; overflow: hidden;">
-                                        <i class="material-icons" style="color: white;">blinds</i>
-                                     </div>
-                                     <div style="margin-left: 60px; width: 55%;">
-                                        <span class="titulo" style="font-weight: bold; display: block; font-size: 1.1rem;">${s.name} (Persiana)</span>
-                                        <p style="margin: 0; color: #616161;">${s.description}</p>
-                                        <div class="range-field" style="margin-top: 5px; padding: 0;">
-                                            <input type="range" id="range_${s.id}" data-mac="${s.mac}" data-type="${s.type}" min="0" max="100" value="${s.state}">
-                                        </div>
-                                     </div>`;
-                        }
-
-                        // 🎛️ 2. INYECCIÓN DE CONTROLES LATERALES DERECHOS REPARADO
-                        if (s.type == 4) {
-                            // Botones pulsadores compactos exclusivos para el portón
-                            item += `
-                                <div class="secondary-content" style="position: absolute; right: 15px; top: 20px; display: flex; gap: 8px;">
-                                    <button id="btn_abrir_${s.id}" class="btn-small waves-effect waves-light green" style="font-weight: bold; padding: 0 12px;">ABRIR</button>
-                                    <button id="btn_cerrar_${s.id}" class="btn-small waves-effect waves-light red" style="font-weight: bold; padding: 0 12px;">CERRAR</button>
-                                </div>`;
-                        } else {
-                            // 🟢 RESTAURADO CON ÉXITO: El interruptor On/Off vuelve a estar disponible para tus lámparas, ventiladores y la WiZ (Tipo 3)
-                            item += `
-                                <a href="#!" class="secondary-content" style="position: absolute; right: 15px; top: 25px;">
-                                    <div class="switch">
-                                        <label>
-                                            Off
-                                            <input id="cb_${s.id}" type="checkbox" ${s.state === 1 ? 'checked' : ''}>
-                                            <span class="lever"></span>
-                                            On
-                                        </label>
-                                    </div>
-                                </a>`;
-                        }
-
-                        // Cerramos el ítem de la colección y lo volcamos a la pantalla
-                        item += `</li>`;
-                        ul.innerHTML += item; 
-                    }
-
+                    // 🟢 EL ACHIQUE HISTÓRICO: Le delegamos todo el laberinto visual al render.ts
+                    // Le pasamos la lista fresca de MySQL y él nos devuelve el HTML idéntico armado
+                    ul.innerHTML = dibujante.construirListado(devices);
 
                 
-                    // 🎧 EL SEGUNDO BUCLE OBLIGATORIO: Conecta las escuchas a todos los controles dinámicos
-                     // ====================================================================
-                    // 🎧 EL SEGUNDO BUCLE OBLIGATORIO: ¡REEMPLAZÁ ÚNICAMENTE ESTE BLOQUE!
-                    // ====================================================================
+                    // 🎧 EL SEGUNDO BUCLE OBLIGATORIOR DE ESCUCHAS (Se queda exactamente igual acá abajo):
                     for (let s of devices) {
                         if (s.type === 1 || s.type === 2) {
                             let cbSwitch: HTMLInputElement = document.getElementById("cb_" + s.id) as HTMLInputElement;
@@ -365,21 +405,18 @@ class Main implements EventListenerObject {
 
                         if (s.type === 5) {
                             let slider: HTMLInputElement = document.getElementById("range_" + s.id) as HTMLInputElement;
-                            // Usamos "input" para que transmita en vivo mientras arrastrás (o "change" si preferís al soltar)
                             if (slider) slider.addEventListener("change", this);
                         }
-
                     }
-                    // ====================================================================
-
-
                 }
             }
         };
-
-        consultaGet.open("GET", "/devices", true);
+        
+        consultaGet.open("GET", "/devices/", true);
         consultaGet.send();
     }
+
+
 }
 
 // ============================================================================
@@ -404,4 +441,18 @@ window.addEventListener("load", () => {
     
     let btnConsultar = document.getElementById("btn") as HTMLButtonElement;
     if (btnConsultar) btnConsultar.addEventListener("click", miClase);
+
+    // ============================================================================
+    // 🟢 CENTRALIZADORES UNIVERSALES: Conectan toda tu pantalla a las aduanas
+    // ============================================================================
+    document.addEventListener("click", miClase);   // 🔌 Captura clics en las tarjetas
+    //document.addEventListener("change", miClase);  // 🔌 Captura interruptores cb_
+    //document.addEventListener("input", miClase);   // 🔌 Captura sliders range_
+
+    // 🎛️ Conectamos el botón único dinámico superior
+    let btnToggle = document.getElementById("btn-toggle-dispositivo") as HTMLButtonElement;
+    if (btnToggle) {
+        btnToggle.addEventListener("click", () => miClase.ejecutarToggleEstado());
+    }
+
 });

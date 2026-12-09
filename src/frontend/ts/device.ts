@@ -8,4 +8,7 @@ class Device {
     // Tus dos atributos ampliados opcionales
     public ip?: string;
     public mac?: string;
+
+        // 🟢 EL CABLE QUE FALTA: Declaramos la columna para que TypeScript la reconozca
+    public activo: number; 
 }
