@@ -110,6 +110,11 @@ app.post('/devices/control-persiana', mysqlManager.controlPersiana);
 // 👇 8. ENDPOINT DE TOGGLE LOGICO: Bautizado con el nombre real de la acción visual
 app.post('/devices/activar-desactivar', mysqlManager.toggleActivo);
 
+// 🟢 9. RUTA DE EDICIÓN: Conecta el formulario para modificar textos en MySQL
+app.post('/devices/editar', mysqlManager.editarDispositivo);
+
+// 🔴 10. RUTA DE ELIMINACIÓN: Conecta el botón rojo para borrar un equipo de MySQL
+app.post('/devices/borrar', mysqlManager.borrarDispositivo);
 
 ///////////////
 app.listen(PORT, function(req, res) {

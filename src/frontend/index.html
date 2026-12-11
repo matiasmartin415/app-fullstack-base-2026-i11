@@ -78,11 +78,9 @@
                                                 <option value="1">💡 Lámpara Común</option>
                                                 <option value="2">🌀 Ventilador de Aspas</option>
                                                 <option value="3">🔮 Lámpara WiZ Inteligente</option>
-                                                <!-- 🚗 ¡AGREGA ESTA LÍNEA QUE FALTA ACÁ ABAJO! 🚀 -->
                                                 <option value="4">🚗 Portón Automatizado</option>
                                                 <option value="5">📋 Persiana</option>
                                             </select>
-
                                         </div>
 
                                         <div class="input-field col s12 m2">
@@ -97,11 +95,24 @@
                                         </div>
                                     </div>
                                     
-                                    <button class="btn waves-effect waves-light" type="submit" style="background-color: #124580;">
-                                        Guardar Dispositivo
-                                    </button>
+                                    <!-- ============================================================================ -->
+                                    <!-- 🟢 MODIFICADO: Contenedor con espacio gap que incorpora el Botón Rojo oculto -->
+                                    <!-- ============================================================================ -->
+                                    <div style="display: flex; gap: 10px; margin-top: 10px;">
+                                        <!-- Tu botón original de guardar intacto -->
+                                        <button class="btn waves-effect waves-light" type="submit" style="background-color: #124580; font-weight: bold;">
+                                            Guardar Dispositivo
+                                        </button>
+
+                                        <!-- 🔴 NUEVO: Botón de Borrado Rápido (Nace escondido hasta que elijan una tarjeta) -->
+                                        <button id="btn-borrar-dispositivo" type="button" class="btn waves-effect waves-light red darken-2" style="display: none; font-weight: bold;">
+                                            Borrar Equipo
+                                            <i class="material-icons right">delete</i>
+                                        </button>
+                                    </div>
+                                    <!-- ============================================================================ -->
                                 </form>
-                                
+
                                 <div id="form-mensaje" style="margin-top: 15px; font-weight: bold;"></div>
                             </div>
                         </div>

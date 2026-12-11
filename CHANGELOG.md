@@ -71,8 +71,12 @@ Ajusté para utilizar toast de materilice para mensajes de envio hacia servidor 
 Ajusté para boton para Dasactivar dispositivo tambien cumpla funcion de Activar dispositivo (tuve q ajustar desbloqueo de cliks de dispositivos desactivados y además bloquear click de controles sobre dispositivos desactivados)
 Listo, ya modifiqué mysql-manager para slider lamparaWiz y persiana con toast.
 
-# DAW Base App - Changes Log
+#10/12/2026
+Luego de mucho renegar, logré reutilizar el formulario de nuevo dispositivo para editar y borrar dispositivos existentes.
+La logica para q usuario no pueda duplicar nombre del dispositivo se la pasé a la Mysql.
+Me llamó la atencio, al editar dispositivo, la interfaz php me mostraba el campo modificado con info sin modificar. Solo luego de refrescar actualizó. Entiendo el campo se actualizó correctamente en Mysql y solo la php no se actualizó.
 
+# DAW Base App - Changes Log
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).

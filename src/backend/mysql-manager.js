@@ -16,52 +16,116 @@ module.exports = {
     }, // 👈 La coma que separa las funciones del objeto
 
     // 📋 MUDADO 2: Tu código original intacto, sin agregar ni quitar nada
+    // ➕ 1. GESTOR DE ALTA DE COMPONENTES: Inserta hileras nuevas controlando el nombre preventivo
     agregarDispositivo: function(req, res) {
-        const { name, description, type, state, ip, mac } = req.body;
-        
-        // 🚨 CONTROL 1: Validamos que el nombre no venga vacío
-        if (!name || name.trim() === "") {
-            return res.status(400).json({ mensaje: "Error: El nombre del dispositivo es obligatorio." });
+        const nombre = req.body.name;
+        const descripcion = req.body.description;
+        const tipo = req.body.type;
+        const mac = req.body.mac;
+
+        if (!nombre || !descripcion || !tipo) {
+            return res.status(400).json({ mensaje: "Faltan campos obligatorios para dar de alta" });
         }
 
-        // 🚨 CONTROL 2: Ir a MySQL a verificar si el Nombre o la MAC ya existen
-        // Usamos OR para chequear ambos campos en una sola consulta eficiente
-        const queryVerificar = "SELECT name, mac FROM Devices WHERE name = ? OR (mac = ? AND mac IS NOT NULL AND mac != '')";
-        
-        utils.query(queryVerificar, [name.trim(), mac ? mac.trim() : ''], function(errCheck, rows) {
-            if (errCheck) {
-                console.error("❌ Error al verificar duplicados en MySQL:", errCheck);
-                return res.status(500).send("Error interno del servidor");
+        // Tu control original intacto que frena nombres duplicados al registrar de cero
+        const queryBuscar = "SELECT id FROM Devices WHERE name = ?";
+        utils.query(queryBuscar, [nombre], function(errId, rows) {
+            if (errId) {
+                console.error("❌ Error en MySQL Alta:", errId);
+                return res.status(500).send("Error interno");
             }
 
-            // Si el SELECT trajo filas, significa que hay un conflicto de duplicados
             if (rows && rows.length > 0) {
-                const duplicado = rows[0];
-                
-                if (duplicado.name === name.trim()) {
-                    console.warn(`⚠️ [Express] Registro rechazado: El nombre "${name}" ya existe.`);
-                    return res.status(409).json({ mensaje: "Error: Ya existe un dispositivo registrado con ese mismo nombre." });
-                } 
-                else {
-                    console.warn(`⚠️ [Express] Registro rechazado: La MAC "${mac}" ya está asignada.`);
-                    return res.status(409).json({ mensaje: "Error: Ya existe un dispositivo registrado con esa dirección MAC." });
-                }
+                console.log(`⚠️ [Express] Registro rechazado: El nombre "${nombre}" ya existe.`);
+                return res.status(400).json({ mensaje: `Registro rechazado: El nombre "${nombre}" ya existe.` });
             }
 
-            // 🟢 ÉXITO: Si pasó los controles, guardamos de forma persistente en MySQL
-            const queryInsertar = "INSERT INTO Devices (name, description, type, state, ip, mac) VALUES (?, ?, ?, ?, ?, ?)";
-            
-            utils.query(queryInsertar, [name.trim(), description, type, state, ip, mac ? mac.trim() : null], function(errInsert, result) {
+            const queryInsert = "INSERT INTO Devices (name, description, type, state, ip, mac) VALUES (?, ?, ?, 0, '', ?)";
+            utils.query(queryInsert, [nombre, descripcion, tipo, mac], function(errInsert, result) {
                 if (errInsert) {
-                    console.error("❌ Error al insertar en MySQL:", errInsert);
-                    return res.status(500).send("Error al guardar dispositivo");
+                    // Si viola el UNIQUE de la MAC introducido desde PHPMyAdmin, MySQL frena la hilera nativamente
+                    if (errInsert.code === 'ER_DUP_ENTRY') {
+                        return res.status(400).json({ mensaje: "Rechazado: La dirección MAC física ya está registrada en el hogar." });
+                    }
+                    return res.status(500).send("Error al guardar en la base de datos");
                 }
-                
-                console.log(`➕ [MySQL] Dispositivo único guardado con éxito -> ID: ${result.insertId} | Nombre: ${name}`);
-                res.status(201).json({ mensaje: "Registrado con éxito", id: result.insertId });
+
+                console.log(`➕ [MySQL Backend] Dispositivo creado con éxito -> ID: ${result.insertId}`);
+                res.status(201).json({ mensaje: "Dispositivo registrado correctamente en el servidor", id: result.insertId });
             });
         });
-    }     , // 🟢 1. METE ESTA COMA ACÁ OBLIGATORIAMENTE PARA SEPARARLAS
+    },
+
+    // ✏️ 2. GESTOR DE EDICIÓN CONFIGURADO (UPDATE) — ¡AGRUPADO PROLIJO ABAJO DEL ALTA!
+    // Delega el control de duplicados de Nombre y MAC nativamente al núcleo relacional de MySQL
+    editarDispositivo: function(req, res) {
+        // 🟢 DOBLE VÍA: Atrapa el ID de forma elástica por si viene como id o como state
+        const id = req.body.id || req.body.state; 
+        const nuevoNombre = req.body.name;
+        const nuevaDescripcion = req.body.description;
+        const nuevoTipo = req.body.type;
+        const nuevaMac = req.body.mac; 
+
+        // Control preventivo básico de datos vacíos en la entrada de red
+        if (!id || !nuevoNombre || !nuevaDescripcion || !nuevoTipo) {
+            return res.status(400).json({ mensaje: "Faltan campos obligatorios para guardar los cambios" });
+        }
+
+        // Ejecutamos el UPDATE directo usando el ID único en el WHERE
+        const queryUpdate = "UPDATE Devices SET name = ?, description = ?, type = ?, mac = ? WHERE id = ?";
+
+        utils.query(queryUpdate, [nuevoNombre, nuevaDescripcion, nuevoTipo, nuevaMac, id], function(err, result) {
+            if (err) {
+                // 🛑 REBOTE AUTOMÁTICO: MySQL frena la transacción si violan el UNIQUE de name o de mac de otra hilera
+                if (err.code === 'ER_DUP_ENTRY' || err.message.includes('Duplicate entry')) {
+                    console.log(`⚠️ [MySQL Backend] Edición rechazada: Se intentó duplicar el Nombre o la MAC.`);
+                    return res.status(400).json({ 
+                        mensaje: "Registro rechazado: El Nombre o la dirección MAC ya pertenecen a otro equipo." 
+                    });
+                }
+                console.error("❌ Error crítico en MySQL UPDATE:", err);
+                return res.status(500).send("Error interno de base de datos");
+            }
+
+            console.log(`🎛️ [MySQL Backend] ÉXITO: Dispositivo ID ${id} reconfigurado en las tablas.`);
+            
+            // Retorna el JSON limpio que va a estampar tu Toast verde del Frontend
+            res.status(200).json({ 
+                mensaje: `${nuevoNombre}: Datos actualizados con éxito` 
+            });
+        });
+    },
+
+    // 🗑️ 3. GESTOR DE ELIMINACIÓN ASÍNCRONO (DELETE) — ¡AGRUPADO PROLIJO ABAJO DE EDICIÓN!
+    // Borra físicamente el registro limpiando la hilera de la tabla Devices
+    borrarDispositivo: function(req, res) {
+        const id = req.body.id;
+
+        if (!id) {
+            return res.status(400).json({ mensaje: "Se requiere el ID para eliminar el equipo" });
+        }
+
+        // Primero leemos el nombre antes de borrarlo de MySQL para que el Toast se entere del nombre amigable
+        const queryBuscar = "SELECT name FROM Devices WHERE id = ?";
+        
+        utils.query(queryBuscar, [id], function(errBuscar, rows) {
+            const nombreEquipo = (rows && rows.length > 0) ? rows[0].name : "Dispositivo";
+
+            const queryDelete = "DELETE FROM Devices WHERE id = ?";
+
+            utils.query(queryDelete, [id], function(errDelete, result) {
+                if (errDelete) {
+                    console.error("❌ Error al eliminar en MySQL:", errDelete);
+                    return res.status(500).send("Error al borrar en la base de datos");
+                }
+
+                console.log(`🗑️ [MySQL Backend] Registro ID ${id} eliminado por completo del sistema.`);
+                
+                // Despacha la confirmación de la baja hacia el Frontend para el Toast rojo
+                res.status(200).json({ mensaje: `${nombreEquipo}: Eliminado de forma permanente` });
+            });
+        });
+    }, 
 
     // 📋 MUDADO 3: Tu código exacto sin cambiar una sola letra
      // 📋 MODIFICADO EN EL MANAGER: Busca el nombre en MySQL y se lo envía al Frontend
