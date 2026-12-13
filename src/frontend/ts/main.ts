@@ -71,8 +71,18 @@ class Main implements EventListenerObject {
     public handleEvent(object: Event): void {
         const elementoClickeado = object.target as HTMLElement;
 
+
         // 🚨 1. ADUANA DE SWITCHES ESTRICTA (Solo para Lámparas comunes, WiZ y Ventiladores) - INTACTA
         if (elementoClickeado.id.startsWith("cb_")) {
+            // ============================================================================
+            // 🛡️ AISLANTE INTEGRAL DE RED (AGREGADO QUIRÚRGICO):
+            // Frena el rebote nativo de Materialize. Le prohíbe al navegador procesar dos
+            // veces el mismo clic, cortando la duplicación tanto del envío como de la recepción.
+            // ============================================================================
+            //object.preventDefault();
+            object.stopPropagation();
+            // ============================================================================           
+           
             let cbSwitch = elementoClickeado as HTMLInputElement;
             let idDispositivo: number = parseInt(cbSwitch.id.substring(3)); 
             let nuevoEstado: number = cbSwitch.checked ? 1 : 0; 
@@ -88,6 +98,15 @@ class Main implements EventListenerObject {
 
         // 🚨 2. ADUANA DE BARRAS DESLIZANTES (Estructura Escalable por Tipo) - INTACTA
         else if (elementoClickeado.id.startsWith("range_")) {
+
+            // ============================================================================
+            // 🛡️ AISLANTE DE EVENTOS EN SLIDERS (AGREGADO QUIRÚRGICO):
+            // Frena la duplicación nativa del navegador al arrastrar y soltar la barra.
+            // Garantiza un único Toast gris de envío y un único Toast verde de recepción.
+            // ============================================================================
+            object.stopPropagation();
+            // ============================================================================
+
             let slider = elementoClickeado as HTMLInputElement;
             let idDispositivo: number = parseInt(slider.id.substring(6)); 
             let valorIntensidad: number = parseInt(slider.value); 
@@ -121,22 +140,44 @@ class Main implements EventListenerObject {
             }
         }
 
-        // 🚨 3. PULSADOR ABRIR PORTÓN (Tipo 4) 🚗🟢 - INTACTA
+        // ============================================================================
+        // 🚗🚀 LAS ADUANAS DEL PORTÓN (MÉTODO SIMÉTRICO POO DE ESTEBAN)
+        // Reemplaza tus dos bloques viejos de abrir/cerrar por estos dos en espejo.
+        // ============================================================================
+        // 🚨 3. PULSADOR ABRIR PORTÓN (Tipo 4) 🚗🟢
         else if (elementoClickeado.id.startsWith("btn_abrir_")) {
+            object.stopPropagation(); // 🛡️ Frena ráfagas o dobles Toasts en la RAM
+
             let idDispositivo: number = parseInt(elementoClickeado.id.substring(10)); 
-            let disp: Device = new Device();
-            disp.id = idDispositivo;
-            disp.state = 1; 
-            this.cambiarEstadoBackend(disp); 
+            let tarjetaContenedora = elementoClickeado.closest('.collection-item');
+            
+            // Buscamos el elemento range de esa tarjeta que es donde viaja guardada tu MAC
+            let controlConMac = tarjetaContenedora?.querySelector("input[type='range']");
+            let macReal: string = controlConMac?.getAttribute("data-mac") || "00:00:00:00:00:00";
+
+            // 🚀 INVOCACIÓN ORIENTADA A OBJETOS: Despertamos tu clase porton.ts
+            let miPorton: Porton = new Porton(macReal);
+            miPorton.id = idDispositivo;
+            miPorton.enviarComando(1); // 📦 Ejecuta tu método con el 1 (Orden de Abrir)
         }
-        // 🚨 4. PULSADOR CERRAR PORTÓN (Tipo 4) 🚗🔴 - INTACTA
+        
+        // 🚨 4. PULSADOR CERRAR PORTÓN (Tipo 4) 🚗🔴
         else if (elementoClickeado.id.startsWith("btn_cerrar_")) {
+            object.stopPropagation(); // 🛡️ Frena ráfagas o dobles Toasts en la RAM
+
             let idDispositivo: number = parseInt(elementoClickeado.id.substring(11)); 
-            let disp: Device = new Device();
-            disp.id = idDispositivo;
-            disp.state = 0; 
-            this.cambiarEstadoBackend(disp);
+            let tarjetaContenedora = elementoClickeado.closest('.collection-item');
+            
+            // Buscamos el elemento range de esa tarjeta que es donde viaja guardada tu MAC
+            let controlConMac = tarjetaContenedora?.querySelector("input[type='range']");
+            let macReal: string = controlConMac?.getAttribute("data-mac") || "00:00:00:00:00:00";
+
+            // 🚀 INVOCACIÓN ORIENTADA A OBJETOS: Despertamos tu clase porton.ts
+            let miPorton: Porton = new Porton(macReal);
+            miPorton.id = idDispositivo;
+            miPorton.enviarComando(0); // 📦 Ejecuta tu método con el 0 (Orden de Cerrar)
         }
+
         // ============================================================================
         // 🟢 ADUANA 4.5 (SELECCIÓN DE TARJETA): Captura clics en el fondo blanco
         // ============================================================================
@@ -264,10 +305,23 @@ class Main implements EventListenerObject {
         } 
 
         // ============================================================================
-        // 🗑️ ADUANA DEL BOTÓN ROJO: Dispara el paquete asincrónico para borrar de MySQL
+        // 🚨 7. CABLE DEL BOTÓN ROJO DE BORRAR (Con ventana de confirmación nativa)
+        // Seleccioná tu bloque actual completo y pegá este encima.
         // ============================================================================
         else if (elementoClickeado.id === "btn-borrar-dispositivo") {
             if (this.idSeleccionadoParaToggle === null) return;
+
+            // ============================================================================
+            // 🛡️ CANDADO CONFIRM (AGREGADO): 
+            // Abre la ventana rígida del navegador bloqueando la pantalla. 
+            // Si el usuario presiona "Cancelar", la función muere acá y protege MySQL.
+            // ============================================================================
+            let confirmarBaja: boolean = confirm("⚠️ ¿Está completamente seguro de que desea eliminar este dispositivo de forma permanente? Esta acción no se puede deshacer.");
+            if (confirmarBaja === false) {
+                console.log("[Borrado Abortado] El usuario canceló la eliminación.");
+                return; // 🚀 Corta la ejecución de forma segura
+            }
+            // ============================================================================
 
             M.toast({ html: '🗑️ Solicitando eliminación del equipo...', displayLength: 1500, classes: 'rounded grey darken-3' });
 
@@ -276,15 +330,13 @@ class Main implements EventListenerObject {
                 if (consultaDelete.readyState === 4) {
                     if (consultaDelete.status === 200) {
                         let respuestaNode = JSON.parse(consultaDelete.responseText);
-                        
-                        // Lanza un Toast flotante rojo suave confirmando la baja en MySQL
                         M.toast({ html: `❌ ${respuestaNode.mensaje}`, displayLength: 3500, classes: 'rounded red darken-3' });
 
                         let contenedorAlta = document.getElementById("contenedor-formulario-alta");
                         if (contenedorAlta) contenedorAlta.hidden = true;
                         this.idSeleccionadoParaToggle = null;
 
-                        this.buscarDevices(); // Refresca las tarjetas en la pantalla en vivo
+                        this.buscarDevices(); 
                     } else {
                         M.toast({ html: '❌ Error al intentar borrar el dispositivo', displayLength: 2000, classes: 'rounded red' });
                     }
@@ -295,6 +347,7 @@ class Main implements EventListenerObject {
             consultaDelete.setRequestHeader("Content-Type", "application/json");
             consultaDelete.send(JSON.stringify({ id: this.idSeleccionadoParaToggle }));
         }
+
         // ============================================================================
 
         else if (elementoClickeado.id === "btn-toggle-dispositivo") {
@@ -544,7 +597,7 @@ class Main implements EventListenerObject {
                             if (cbSwitch) cbSwitch.addEventListener("click", this);
 
                             let slider: HTMLInputElement = document.getElementById("range_" + s.id) as HTMLInputElement;
-                            if (slider) slider.addEventListener("change", this);
+                            if (slider) slider.addEventListener("click", this);
                         }
 
                         if (s.type === 4) {
@@ -557,7 +610,7 @@ class Main implements EventListenerObject {
 
                         if (s.type === 5) {
                             let slider: HTMLInputElement = document.getElementById("range_" + s.id) as HTMLInputElement;
-                            if (slider) slider.addEventListener("change", this);
+                            if (slider) slider.addEventListener("click", this);
                         }
                     }
                 }
@@ -598,7 +651,7 @@ window.addEventListener("load", () => {
     // 🟢 CENTRALIZADORES UNIVERSALES: Conectan toda tu pantalla a las aduanas
     // ============================================================================
     document.addEventListener("click", miClase);   // 🔌 Captura clics en las tarjetas
-    //document.addEventListener("change", miClase);  // 🔌 Captura interruptores cb_
+   // document.addEventListener("change", miClase);  // 🔌 Captura interruptores cb_
     //document.addEventListener("input", miClase);   // 🔌 Captura sliders range_
 
     // 🎛️ Conectamos el botón único dinámico superior
