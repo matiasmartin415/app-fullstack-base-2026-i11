@@ -144,43 +144,43 @@ class Main implements EventListenerObject {
         // 🚗🚀 LAS ADUANAS DEL PORTÓN (MÉTODO SIMÉTRICO POO DE ESTEBAN)
         // Reemplaza tus dos bloques viejos de abrir/cerrar por estos dos en espejo.
         // ============================================================================
+        // ============================================================================
+        // 🚗🚀 LAS ADUANAS DEL PORTÓN (RECOLECCIÓN DE MAC REAL CORREGIDA)
+        // ============================================================================
         // 🚨 3. PULSADOR ABRIR PORTÓN (Tipo 4) 🚗🟢
         else if (elementoClickeado.id.startsWith("btn_abrir_")) {
-            object.stopPropagation(); // 🛡️ Frena ráfagas o dobles Toasts en la RAM
+            object.stopPropagation(); // 🛡️ Frena dobles Toasts en la RAM
 
             let idDispositivo: number = parseInt(elementoClickeado.id.substring(10)); 
-            let tarjetaContenedora = elementoClickeado.closest('.collection-item');
             
-            // Buscamos el elemento range de esa tarjeta que es donde viaja guardada tu MAC
-            let controlConMac = tarjetaContenedora?.querySelector("input[type='range']");
-            let macReal: string = controlConMac?.getAttribute("data-mac") || "00:00:00:00:00:00";
+            // 🟢 CORREGIDO: Leemos la MAC real directa desde el propio botón que clickeó el usuario
+            let macReal: string = elementoClickeado.getAttribute("data-mac") || "00:00:00:00:00:00";
 
-            // 🚀 INVOCACIÓN ORIENTADA A OBJETOS: Despertamos tu clase porton.ts
+            console.log(`[Pulsador] ID: ${idDispositivo} | MAC Extraída en Front: ${macReal}`);
+
+            // 🚀 INVOCACIÓN ORIENTADA A OBJETOS: Despertamos tu clase porton.ts pasándole la MAC REAL de la BD
             let miPorton: Porton = new Porton(macReal);
             miPorton.id = idDispositivo;
-            miPorton.enviarComando(1); // 📦 Ejecuta tu método con el 1 (Orden de Abrir)
+            miPorton.enviarComando(1); 
         }
         
         // 🚨 4. PULSADOR CERRAR PORTÓN (Tipo 4) 🚗🔴
         else if (elementoClickeado.id.startsWith("btn_cerrar_")) {
-            object.stopPropagation(); // 🛡️ Frena ráfagas o dobles Toasts en la RAM
+            object.stopPropagation(); // 🛡️ Frena dobles Toasts en la RAM
 
             let idDispositivo: number = parseInt(elementoClickeado.id.substring(11)); 
-            let tarjetaContenedora = elementoClickeado.closest('.collection-item');
             
-            // Buscamos el elemento range de esa tarjeta que es donde viaja guardada tu MAC
-            let controlConMac = tarjetaContenedora?.querySelector("input[type='range']");
-            let macReal: string = controlConMac?.getAttribute("data-mac") || "00:00:00:00:00:00";
+            // 🟢 CORREGIDO: Leemos la MAC real directa desde el propio botón que clickeó el usuario
+            let macReal: string = elementoClickeado.getAttribute("data-mac") || "00:00:00:00:00:00";
 
-            // 🚀 INVOCACIÓN ORIENTADA A OBJETOS: Despertamos tu clase porton.ts
+            console.log(`[Pulsador] ID: ${idDispositivo} | MAC Extraída en Front: ${macReal}`);
+
+            // 🚀 INVOCACIÓN ORIENTADA A OBJETOS: Despertamos tu clase porton.ts pasándole la MAC REAL de la BD
             let miPorton: Porton = new Porton(macReal);
             miPorton.id = idDispositivo;
-            miPorton.enviarComando(0); // 📦 Ejecuta tu método con el 0 (Orden de Cerrar)
+            miPorton.enviarComando(0); 
         }
 
-        // ============================================================================
-        // 🟢 ADUANA 4.5 (SELECCIÓN DE TARJETA): Captura clics en el fondo blanco
-        // ============================================================================
         // ============================================================================
         // 🟢 ADUANA 4.5 (SELECCIÓN DE TARJETA): Captura clics en el fondo blanco
         // ============================================================================

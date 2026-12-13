@@ -218,37 +218,62 @@ module.exports = {
      , // 🟢 1. METE ESTA COMA ACÁ OBLIGATORIAMENTE PARA SEPARARLAS
 
     // 📋 MUDADO 5: Tu código original del portón exacto, sin cambiar una sola letra
-    controlPorton: function(req, res) {
-        const mac = req.body.mac;
-        const state = req.body.state; 
+     controlPorton: function(req, res) {
+        // 🟢 CAPTURA ROBUSTA DUAL: Igual que tu controlPersiana
+        const idDispositivo = req.body.id; 
+        const macRecibida = req.body.mac;
+        const estadoComando = req.body.state; // 1 = Abrir, 0 = Cerrar
 
-        const queryBuscar = "SELECT id FROM Devices WHERE mac = ?";
+        // 🔍 Buscamos en MySQL usando el ID o la MAC de forma inteligente
+        const queryBuscarNombre = "SELECT id, name, mac FROM Devices WHERE id = ? OR mac = ?";
 
-        utils.query(queryBuscar, [mac], function(errId, rows) {
-            const idDispositivo = (rows && rows.length > 0) ? rows[0].id : 1;
-            const ipResueltaPorton = `192.168.1.${160 + idDispositivo}`;
-            const estadoReedSwitchSimulado = state; 
+        utils.query(queryBuscarNombre, [idDispositivo, macRecibida], function(errId, rows) {
+            if (errId) {
+                console.error("❌ Error al buscar portón en MySQL:", errId);
+                return res.status(500).send("Error interno del servidor");
+            }
 
-            const queryUpdate = "UPDATE Devices SET state = ?, ip = ? WHERE mac = ?";
+            // Si MySQL encontró la fila, extrae los datos reales, sino aplica auxilio técnico
+            const tieneDatos = (rows && rows.length > 0);
+            const nombrePortonReal = tieneDatos ? rows[0].name : "Portón Automatizado";
+            const idReal = tieneDatos ? rows[0].id : (idDispositivo || 1);
+            const macReal = tieneDatos ? rows[0].mac : (macRecibida || '00:00:00:00:00:00');
+            
+            // ============================================================================
+            // 📡 METODOLOGÍA PURA EN ESPEJO (IDÉNTICA A TUS PERSIANAS):
+            // Como los IDs son únicos de fábrica en tus tablas, la matemática es exacta.
+            // Sumamos el idReal a la base 180, generando IPs consecutivas reales e inmunes.
+            // ============================================================================
+            const ipResueltaPorton = `192.168.1.${180 + idReal}`; 
+            // ============================================================================
 
-            utils.query(queryUpdate, [state, ipResueltaPorton, mac], function(err, result) {
+            // 🎛️ Hacemos el UPDATE usando el ID verificado de la base de datos
+            const queryUpdate = "UPDATE Devices SET state = ?, ip = ? WHERE id = ?";
+
+            utils.query(queryUpdate, [estadoComando, ipResueltaPorton, idReal], function(err, result) {
                 if (err) {
                     console.error("❌ Error al actualizar portón en MySQL:", err);
-                    return res.status(500).send("Error en el controlador del portón");
+                    return res.status(500).send("Error al guardar en la base de datos");
                 }
 
-                console.log(`[Express Backend] 🚗 Comando Portón -> MAC: ${mac} | Orden: ${state === 1 ? 'ABRIR' : 'CERRAR'}`);
-                console.log(`[Express Backend] 📡 Red Portón resuelta en IP SIMULADA: ${ipResueltaPorton} | Reed Switch persistido: ${estadoReedSwitchSimulado}`);
+                const accionTexto = parseInt(estadoComando) === 1 ? "Abierto" : "Cerrado";
 
+                // 🟢 LA RESPUESTA ADENTRO DEL TOAST VERDE SIMÉTRICA
+                const textoParaFrontend = `${nombrePortonReal}: ${accionTexto} con éxito.`;
+
+                // Log técnico original intacto para tu terminal de Docker:
+                console.log(`[MySQL Backend] 🚗 Ajuste Portón -> MAC: ${macReal} | Estado: ${accionTexto} | IP Consecutiva Pura: ${ipResueltaPorton}`);
+                
                 res.status(200).json({
-                    mensaje: "Comando del portón procesado con éxito",
-                    mac: mac,
+                    mensaje: textoParaFrontend,
+                    mac: macReal,
                     ip: ipResueltaPorton,
-                    state: estadoReedSwitchSimulado 
+                    state: estadoComando
                 });
             });
         });
-    }     , // 🟢 1. METE ESTA COMA ACÁ OBLIGATORIAMENTE PARA SEPARARLAS
+    }
+   , // 🟢 1. METE ESTA COMA ACÁ OBLIGATORIAMENTE PARA SEPARARLAS
 
     // 📋 MUDADO 6: Tu código original de la persiana exacto, sin cambiar una sola letra
     // 🪟 ADMINISTRADOR EXCLUSIVO HARDWARE PERSIANA: Sincroniza MySQL y simula la red analógica

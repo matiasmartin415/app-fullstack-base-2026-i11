@@ -80,8 +80,9 @@ class RenderManager {
             else if (s.type == 5) {
                 // 🪟 Persiana Analógica: Agregada limpiamente en la hilera del dibujo principal
                 // 🟢 MODIFICACIÓN 3: Se inyectó ${candadoControl} al final del input range de la Persiana
+                // 🟢 SE REMOVIÓ EL FILTRO DE INVERSIÓN PARA LIBERAR TUS LÍNEAS ORIGINALES:
                 item += `<div class="circle" style="width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; background-color: #7e57c2; position: absolute; left: 15px; overflow: hidden;">
-                            <i class="material-icons" style="color: white;">blinds</i>
+                            <img src="./static/images/persiana.png" alt="Persiana" style="width: 75%; height: 75%; object-fit: contain;">
                          </div>
                          <div style="margin-left: 60px; width: 55%;">
                             <span class="titulo" style="font-weight: bold; display: block; font-size: 1.1rem;">${s.name} (Persiana)</span>
@@ -95,11 +96,11 @@ class RenderManager {
             // 🎛️ 2. INYECCIÓN DE CONTROLES LATERALES DERECHOS REPARADO
             if (s.type == 4) {
                 // Botones pulsadores compactos exclusivos para el portón
-                // 🟢 MODIFICACIÓN 4: Se inyectó ${candadoControl} adentro de los dos botones de ABRIR y CERRAR
+                // 🟢 SINCRO DE MAC REAL (CORREGIDO): Se inyectó data-mac="${s.mac}" en ambos pulsadores
                 item += `
                     <div class="secondary-content" style="position: absolute; right: 15px; top: 20px; display: flex; gap: 8px;">
-                        <button id="btn_abrir_${s.id}" ${candadoControl} class="btn-small waves-effect waves-light green" style="font-weight: bold; padding: 0 12px;">ABRIR</button>
-                        <button id="btn_cerrar_${s.id}" ${candadoControl} class="btn-small waves-effect waves-light red" style="font-weight: bold; padding: 0 12px;">CERRAR</button>
+                        <button id="btn_abrir_${s.id}" data-mac="${s.mac}" ${candadoControl} class="btn-small waves-effect waves-light green" style="font-weight: bold; padding: 0 12px;">ABRIR</button>
+                        <button id="btn_cerrar_${s.id}" data-mac="${s.mac}" ${candadoControl} class="btn-small waves-effect waves-light red" style="font-weight: bold; padding: 0 12px;">CERRAR</button>
                     </div>`;
             } else {
                 // El interruptor On/Off vuelve a estar disponible para tus lámparas, ventiladores y la WiZ (Tipo 3)
