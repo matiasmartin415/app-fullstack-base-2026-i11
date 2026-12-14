@@ -40,14 +40,14 @@
                 <div class="row">
                     <div class="input-field col s12 m12 l12 xl12">
                         <!-- 🟢 REAPLASTADO BLINDADO: Clavamos 40px fijos inamovibles con !important en todo -->
-                        <textarea id="textarea_1" class="materialize-textarea" 
+                        <textarea id="textarea_1" class="materialize-textarea hide" 
                                   style="height: 40px !important; min-height: 40px !important; max-height: 40px !important; padding: 5px 0 !important; overflow-y: hidden !important;"></textarea>
                     </div>
 
                     <div class="col s12">
                         <div id="mensaje_ayuda" style="font-weight: bold; margin-top: 5px; margin-bottom: 10px;"></div>
-                        <button class="btn waves-effect waves-light button-view" onclick="SayHello();" name="hello_button">PRESS ME</button>
-                        <button class="btn waves-effect waves-light button-view" onclick="ClearText();" name="clear_button" style="margin-left: 10px;">LIMPIAR</button>
+                        <button class="btn waves-effect waves-light button-view hide" onclick="SayHello();" name="hello_button">PRESS ME</button>
+                        <button class="btn waves-effect waves-light button-view hide" onclick="ClearText();" name="clear_button" style="margin-left: 10px;">LIMPIAR</button>
                     </div>
                 </div>
 
@@ -83,7 +83,7 @@
                                             </select>
                                         </div>
 
-                                        <div class="input-field col s12 m3">
+                                        <div class="input-field col s12 m4">
                                             <input type="text" id="form-mac" placeholder="Ej: a8:bb:50:11:22:33" maxlength="17">
                                             <label for="form-mac" class="active">Dirección MAC</label>
                                         </div>

@@ -29,7 +29,6 @@ function SayHello() {
         cajaTexto.value = `Procesado: ${texto.toUpperCase()}`;
     }
 }
-
 function ClearText() {
     let cajaTexto = document.getElementById("textarea_1") as HTMLInputElement;
     let contenedorMensaje = document.getElementById("mensaje_ayuda") as HTMLElement; 
@@ -37,7 +36,6 @@ function ClearText() {
     if (cajaTexto) cajaTexto.value = "";
     if (contenedorMensaje) contenedorMensaje.innerText = ""; 
 }
-
 // ============================================================================
 // 🏫 CLASE CONTROLADORA CENTRAL (Estructura formal 100% Dinámica y Conectada)
 // ============================================================================
@@ -66,18 +64,16 @@ class Main implements EventListenerObject {
         this.lblMensaje = document.getElementById("form-mensaje") as HTMLParagraphElement;
     }
 
-    // 🎛️ EMBUDO CENTRALIZADOR DE CLICS Y CAMBIOS (Captura Switches y Deslizadores en Vivo)
-    // 🎛️ EMBUDO CENTRALIZADOR DE CLICS Y CAMBIOS (Captura Switches y Deslizadores en Vivo)
+    // 🎛️ EMBUDO CENTRALIZADOR DE CLICS Y CAMBIOS (Captura Switches, pulsadores y Deslizadores)
     public handleEvent(object: Event): void {
         const elementoClickeado = object.target as HTMLElement;
 
-
-        // 🚨 1. ADUANA DE SWITCHES ESTRICTA (Solo para Lámparas comunes, WiZ y Ventiladores) - INTACTA
+        // 🚨 1. ADUANA DE SWITCHES (Solo para Lámparas comunes, WiZ y Ventiladores)
         if (elementoClickeado.id.startsWith("cb_")) {
             // ============================================================================
-            // 🛡️ AISLANTE INTEGRAL DE RED (AGREGADO QUIRÚRGICO):
-            // Frena el rebote nativo de Materialize. Le prohíbe al navegador procesar dos
-            // veces el mismo clic, cortando la duplicación tanto del envío como de la recepción.
+            // 🛡️ EVITA DUPLICADO MENSAJES CON SWITCHS:
+            // Frena el rebote  que tengo con los mensajes(el text_area tambien duplicaba). Le prohíbe al navegador procesar dos
+            // veces el mismo clic.
             // ============================================================================
             //object.preventDefault();
             object.stopPropagation();
@@ -96,13 +92,12 @@ class Main implements EventListenerObject {
             this.cambiarEstadoBackend(disp);
         } 
 
-        // 🚨 2. ADUANA DE BARRAS DESLIZANTES (Estructura Escalable por Tipo) - INTACTA
+        // 🚨 2. ADUANA DE BARRAS DESLIZANTES (para lamparas dimmerizables y persianas)
         else if (elementoClickeado.id.startsWith("range_")) {
 
             // ============================================================================
-            // 🛡️ AISLANTE DE EVENTOS EN SLIDERS (AGREGADO QUIRÚRGICO):
-            // Frena la duplicación nativa del navegador al arrastrar y soltar la barra.
-            // Garantiza un único Toast gris de envío y un único Toast verde de recepción.
+            // 🛡️ EVITA DUPLICADO MENSAJES CON SLIDERS:
+            // Frena la duplicación que tambien tengo con sliders.
             // ============================================================================
             object.stopPropagation();
             // ============================================================================
@@ -140,10 +135,6 @@ class Main implements EventListenerObject {
             }
         }
 
-        // ============================================================================
-        // 🚗🚀 LAS ADUANAS DEL PORTÓN (MÉTODO SIMÉTRICO POO DE ESTEBAN)
-        // Reemplaza tus dos bloques viejos de abrir/cerrar por estos dos en espejo.
-        // ============================================================================
         // ============================================================================
         // 🚗🚀 LAS ADUANAS DEL PORTÓN (RECOLECCIÓN DE MAC REAL CORREGIDA)
         // ============================================================================
@@ -186,9 +177,7 @@ class Main implements EventListenerObject {
         // ============================================================================
         else if (elementoClickeado.closest('.collection-item')) {
             // ============================================================================
-            // 🛑 EL FRENO DE MANO PERFECTO (REEMPLAZÁ EL IF ANTERIOR POR ESTE):
-            // Protege sliders, botones de portón y CUALQUIER elemento interno de un switch
-            // (como el span o la palanca) para que nunca pinchen ni pinten de azul la tarjeta.
+            // 🛑 Filtro para evitar seleccionar etiqueta o dispositivo (cuando toco switch o slider evita seleccion para Activar/Modificar/Borrar dispositivo)
             // ============================================================================
             if (elementoClickeado.id.startsWith("cb_") || 
                 elementoClickeado.id.startsWith("range_") ||
@@ -199,7 +188,6 @@ class Main implements EventListenerObject {
                 return; // 🚀 Corta la aduana acá y deja operar al switch/slider en paz
             }
             // ============================================================================
-
 
             let tarjeta = elementoClickeado.closest('.collection-item') as HTMLElement;
             let controlInterno = tarjeta.querySelector('input, button');
@@ -263,8 +251,7 @@ class Main implements EventListenerObject {
                         let contenedorAlta = document.getElementById("contenedor-formulario-alta");
                         if (contenedorAlta) contenedorAlta.hidden = false;
 
-                        // 🟢 INYECTÁ ESTA SOLA LÍNEA EXACTAMENTE ACÁ:
-                        // Activamos el interruptor lógico inalterable de la memoria RAM del Front.
+                        // 🟢 Activa el interruptor lógico de la memoria RAM del Front.
                         // ============================================================================
                         (this as any).modoEdicionActivo = true;
                         // ============================================================================
@@ -276,7 +263,6 @@ class Main implements EventListenerObject {
                 }
             }
         }
-
 
         // 🟢 5. FILTROS ESTÁTICOS: Al tocar el botón verde "Nuevo Dispositivo"
         else if (elementoClickeado.id === "btn-mostrar-formulario") {
@@ -296,17 +282,14 @@ class Main implements EventListenerObject {
             let formElement = document.getElementById("formulario-dispositivo") as HTMLFormElement;
             if (formElement) formElement.reset();
  
-            // ⚪ INYECTÁ ESTA SOLA LÍNEA EXACTAMENTE ACÁ:
-            // Apagamos el interruptor de edición para que el cartero vuelva a mandar Altas.
+            // 🟢 Desactiva el interruptor lógico de la memoria RAM del Front.
             // ============================================================================
             (this as any).modoEdicionActivo = false;
             // ============================================================================
-
         } 
 
         // ============================================================================
         // 🚨 7. CABLE DEL BOTÓN ROJO DE BORRAR (Con ventana de confirmación nativa)
-        // Seleccioná tu bloque actual completo y pegá este encima.
         // ============================================================================
         else if (elementoClickeado.id === "btn-borrar-dispositivo") {
             if (this.idSeleccionadoParaToggle === null) return;
@@ -359,7 +342,6 @@ class Main implements EventListenerObject {
         }
     } // 👈 Este cierra definitivamente tu método handleEvent completo
 
-
     private cambiarEstadoBackend(disp: Device): void {
         let consolaVisual = document.getElementById("textarea_1") as HTMLTextAreaElement;
 
@@ -398,7 +380,6 @@ class Main implements EventListenerObject {
                 // ============================================================================
                 // 🛑 CASO B (SISTEMA DE EMERGENCIAS AUTOMÁTICO CONTRA CAÍDAS):
                 // Atrapa cualquier status que no sea 200 (incluyendo el status 0 de Docker apagado).
-                // Funciona de forma 100% independiente a la caja de texto.
                 // ============================================================================
                 else {
                     console.error("❌ Falló la comunicación con el servidor. Status recibido: " + consulta.status);
@@ -423,7 +404,6 @@ class Main implements EventListenerObject {
         consulta.setRequestHeader("Content-Type", "application/json");
         consulta.send(JSON.stringify(disp));
     }
-
 
     public guardarNuevoDispositivo(evento: Event): void {
         evento.preventDefault(); 
@@ -452,8 +432,7 @@ class Main implements EventListenerObject {
 
         // ============================================================================
         // 🟢 DESVÍO INMUNE Y DEFINITIVO (REEMPLAZO DE TU CONDICIÓN VIEJA):
-        // Ya no miramos qué letras tiene el botón HTML. Leemos el interruptor de memoria.
-        // Si está en 'true', la cañería se desvía sí o sí hacia el UPDATE de MySQL.
+        // SI variable modoEdicionActivo true, a post editar. Si false, a post borrar
         // ============================================================================
         if ((this as any).modoEdicionActivo === true) {
             urlDestino = "/devices/editar";
@@ -507,7 +486,6 @@ class Main implements EventListenerObject {
         consultaPost.send(JSON.stringify(nuevoDispositivo));
     }
 
-
     // 📡 DESPACHADOR ASINCRÓNICO TOGGLE: Cambia el bit activo (1 o 0) de forma rígida en MySQL
     public ejecutarToggleEstado(): void {
         if (this.idSeleccionadoParaToggle === null || this.estadoActivoSeleccionado === null) return;
@@ -557,7 +535,6 @@ class Main implements EventListenerObject {
         }));
     }
 
-
     public buscarDevices(): void {
         let consultaGet: XMLHttpRequest = new XMLHttpRequest();
         
@@ -570,17 +547,15 @@ class Main implements EventListenerObject {
                     let devices: Array<Device> = JSON.parse(consultaGet.responseText);
                     
                     // ============================================================================
-                    // 🟢 PEGA ÚNICAMENTE ESTA LÍNEA EXACTAMENTE ACÁ:
-                    // Guarda la lista en la RAM global del navegador para destrabar el rellenado
+                    // 🟢 Guarda la lista en la RAM global del navegador para destrabar el rellenado
                     // ============================================================================
                     (window as any).devicesGlobalList = devices;
                     // ============================================================================
 
-
                     // 🎨 INSTANCIACIÓN POO: Creamos al dibujante en memoria
                     let dibujante: RenderManager = new RenderManager();
 
-                    // 🟢 EL ACHIQUE HISTÓRICO: Le delegamos todo el laberinto visual al render.ts
+                    // 🟢 Le delegamos todo el laberinto visual al render.ts
                     // Le pasamos la lista fresca de MySQL y él nos devuelve el HTML idéntico armado
                     ul.innerHTML = dibujante.construirListado(devices);
 
@@ -620,8 +595,6 @@ class Main implements EventListenerObject {
         consultaGet.open("GET", "/devices/", true);
         consultaGet.send();
     }
-
-
 }
 
 // ============================================================================
@@ -659,5 +632,4 @@ window.addEventListener("load", () => {
     if (btnToggle) {
         btnToggle.addEventListener("click", () => miClase.ejecutarToggleEstado());
     }
-
 });

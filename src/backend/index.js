@@ -72,48 +72,31 @@ app.post('/devices/update-state', function(req, res) {
 // ============================================================================
 // 🗄️ 🟢 CONEXIÓN ACTIVA A MYSQL (Lee y escribe sobre los datos reales de la BD)
 // ============================================================================
-
-// 👇 2. RUTA DE LECTURA: Trae todas las filas que ya existen en tu tabla de MySQL
+// 👇 2. ENDPOINT LECTURA: Trae todas las filas que ya existen en tu tabla de MySQL
 app.get('/devices/', mysqlManager.listarTodos);
 
-// 👇 3. NUEVA RUTA DE ALTA BLINDADA: Valida Nombre y MAC únicos en MySQL
-// 👇 3. NUEVA RUTA DE ALTA BLINDADA DEL MANAGER (Lógica movida al satélite)
+// 👇 3. ENDPOINT ALTA: Valida Nombre y MAC únicos en MySQL
 app.post('/devices/add', mysqlManager.agregarDispositivo);
 
-// 👇 4. RUTA UNIVERSAL DE INTERRUPTORES DELEGADA AL MANAGER
+// 👇 4. ENDPOINT ACTUALIZA ESTADOS
 app.post('/devices/update-state', mysqlManager.actualizarEstado);
 
-// ============================================================================
 // 💡 5. ENDPOINT CONTROL LÁMPARA WIZ POR MAC (Persistencia en MySQL + UDP) 📡
-// ============================================================================
-// 👇 5. ENDPOINT CONTROL LÁMPARA WIZ DELEGADO AL MANAGER (Persistencia + UDP)
 app.post('/devices/control-wiz', mysqlManager.controlWiz);
 
-
-// ============================================================================
 // 🚗 6. ENDPOINT CONTROL PORTÓN POR MAC (Persistencia del Reed Switch en MySQL) 🚀
-// ============================================================================
 app.post('/devices/control-porton', mysqlManager.controlPorton);
 
-
-///////////////
-// ============================================================================
 // 🪟 7. ENDPOINT CONTROL PERSIANA POR MAC (Persistencia del Slider en MySQL) 🚀
-// ============================================================================
-// 👇 7. ENDPOINT CONTROL PERSIANA DELEGADO AL MANAGER (Porcentaje analógico)
 app.post('/devices/control-persiana', mysqlManager.controlPersiana);
 
-// ============================================================================
 // 🎛️ 8. ENDPOINT TOGGLE DE ESTADO (Baja/Alta Lógica por Estado en MySQL) 🔌
-// ============================================================================
-
-// 👇 8. ENDPOINT DE TOGGLE LOGICO: Bautizado con el nombre real de la acción visual
 app.post('/devices/activar-desactivar', mysqlManager.toggleActivo);
 
-// 🟢 9. RUTA DE EDICIÓN: Conecta el formulario para modificar textos en MySQL
+// 🟢 9. ENDPOINT DE EDICIÓN: Conecta el formulario para modificar textos en MySQL
 app.post('/devices/editar', mysqlManager.editarDispositivo);
 
-// 🔴 10. RUTA DE ELIMINACIÓN: Conecta el botón rojo para borrar un equipo de MySQL
+// 🔴 10. ENDPOINT DE ELIMINACIÓN: Conecta el botón rojo para borrar un equipo de MySQL
 app.post('/devices/borrar', mysqlManager.borrarDispositivo);
 
 ///////////////

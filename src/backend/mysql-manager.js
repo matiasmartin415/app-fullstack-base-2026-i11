@@ -13,7 +13,7 @@ module.exports = {
             }
             res.status(200).send(JSON.stringify(rows));
         });
-    }, // 👈 La coma que separa las funciones del objeto
+    }, // 🟢 1. Coma obligatoria para separar funciones en el objeto
 
     // 📋 MUDADO 2: Tu código original intacto, sin agregar ni quitar nada
     // ➕ 1. GESTOR DE ALTA DE COMPONENTES: Inserta hileras nuevas controlando el nombre preventivo
@@ -54,7 +54,7 @@ module.exports = {
                 res.status(201).json({ mensaje: "Dispositivo registrado correctamente en el servidor", id: result.insertId });
             });
         });
-    },
+    }, // 🟢 1. Coma obligatoria para separar funciones en el objeto
 
     // ✏️ 2. GESTOR DE EDICIÓN CONFIGURADO (UPDATE) — ¡AGRUPADO PROLIJO ABAJO DEL ALTA!
     // Delega el control de duplicados de Nombre y MAC nativamente al núcleo relacional de MySQL
@@ -94,7 +94,7 @@ module.exports = {
                 mensaje: `${nuevoNombre}: Datos actualizados con éxito` 
             });
         });
-    },
+    }, // 🟢 1. Coma obligatoria para separar funciones en el objeto
 
     // 🗑️ 3. GESTOR DE ELIMINACIÓN ASÍNCRONO (DELETE) — ¡AGRUPADO PROLIJO ABAJO DE EDICIÓN!
     // Borra físicamente el registro limpiando la hilera de la tabla Devices
@@ -125,7 +125,7 @@ module.exports = {
                 res.status(200).json({ mensaje: `${nombreEquipo}: Eliminado de forma permanente` });
             });
         });
-    }, 
+    }, // 🟢 1. Coma obligatoria para separar funciones en el objeto
 
     // 📋 MUDADO 3: Tu código exacto sin cambiar una sola letra
      // 📋 MODIFICADO EN EL MANAGER: Busca el nombre en MySQL y se lo envía al Frontend
@@ -159,7 +159,7 @@ module.exports = {
                 res.status(200).json({ mensaje: textoLogReal });
             });
         });
-    }   , // 🟢 1. METE ESTA COMA ACÁ OBLIGATORIAMENTE PARA SEPARARLAS
+    }   , // 🟢 1. Coma obligatoria para separar funciones en el objeto
 
     // 📋 MUDADO 4: Tu código original intacto, sin cambiar una sola letra
     // 🔮 ADMINISTRADOR EXCLUSIVO HARDWARE WIZ: Sincroniza MySQL y despacha el paquete UDP al foco real
@@ -214,8 +214,8 @@ module.exports = {
                 });
             });
         });
-    } // 👈 Mantené la coma intacta al final si tenés más funciones abajo en el objeto
-     , // 🟢 1. METE ESTA COMA ACÁ OBLIGATORIAMENTE PARA SEPARARLAS
+    }
+     , // 🟢 Coma obligatoria para separar funciones en el objeto
 
     // 📋 MUDADO 5: Tu código original del portón exacto, sin cambiar una sola letra
      controlPorton: function(req, res) {
@@ -240,7 +240,7 @@ module.exports = {
             const macReal = tieneDatos ? rows[0].mac : (macRecibida || '00:00:00:00:00:00');
             
             // ============================================================================
-            // 📡 METODOLOGÍA PURA EN ESPEJO (IDÉNTICA A TUS PERSIANAS):
+            // 📡 Método igual a Persianas:
             // Como los IDs son únicos de fábrica en tus tablas, la matemática es exacta.
             // Sumamos el idReal a la base 180, generando IPs consecutivas reales e inmunes.
             // ============================================================================
@@ -273,10 +273,9 @@ module.exports = {
             });
         });
     }
-   , // 🟢 1. METE ESTA COMA ACÁ OBLIGATORIAMENTE PARA SEPARARLAS
+   , // 🟢 1. Coma obligatoria para separar funciones en el objeto
 
     // 📋 MUDADO 6: Tu código original de la persiana exacto, sin cambiar una sola letra
-    // 🪟 ADMINISTRADOR EXCLUSIVO HARDWARE PERSIANA: Sincroniza MySQL y simula la red analógica
     // 🪟 ADMINISTRADOR EXCLUSIVO HARDWARE PERSIANA: Sincroniza MySQL y simula la red analógica
     controlPersiana: function(req, res) {
         // 🟢 CAPTURA ROBUSTA: Leemos tanto 'id' como 'mac' por si tu persiana.ts manda cualquiera de los dos
@@ -325,9 +324,9 @@ module.exports = {
                 });
             });
         });
-    } // 👈 Mantené la coma intacta al final si tenés más funciones abajo en el objeto
+    }
 
-     , // 🟢 1. METE ESTA COMA ACÁ OBLIGATORIAMENTE PARA SEPARARLAS
+     , //🟢 1. Coma obligatoria para separar funciones en el objeto
 
     // 📋 MUDADO 7: Tu código original de toggle intacto, sin cambiar una sola letra
     toggleActivo: function(req, res) {

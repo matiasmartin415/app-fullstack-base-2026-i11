@@ -1,4 +1,8 @@
-import urllib.request
+
+//En un inicio creí necesarios simuladores para los distintos dispositivos.
+//La idea original era usar simuladores para emular lamparas dimmerizables pero finalmente no utilicé nada de ésto.
+
+mport urllib.request
 import json
 import time
 import os
