@@ -186,11 +186,11 @@ Completá todos los detalles sobre cómo armaste el frontend, sus interacciones,
 
 El desarrollo de la interfaz de usuario se resolvió en TypeScript bajo el paradigma de Programación Orientada a Objetos (POO), utilizando Materialize CSS para el diseño visual y XMLHttpRequest para el manejo de red asíncrono.
 • Arquitectura POO y Herencia: Se estructuró una clase base (Device) que transfiere por herencia los atributos (id, name, description, state, type) (Yo agregué atributos mac e ip) a las clases hijas autónomas (Persiana, LamparaWiz, Porton).
-• Encapsulamiento de Red: Cada clase hija; asume la responsabilidad total de maquetar su JSON, despachar su propia petición HTTP hacia su endpoint específico y procesar sus respuestas lógicas.
-• Embudo de Eventos Unificado (main.ts): La lógica de interacciones se centraliza mediante el método nativo handleEvent(object: Event), conectando la pantalla a centralizadores universales de tipo click y change. El flujo se clasifica a través de aduanas estrictas que identifican el componente (switch, slider o pulsador) e instancian el objeto correspondiente.
+• Cada clase hija, despacharsu propia petición HTTP hacia su endpoint específico y procesa sus respuestas lógicas.
+• Embudo de Eventos Unificado (main.ts, demasiado largo a mejorar): La lógica de interacciones se centraliza mediante el método nativo handleEvent(object: Event), conectando la pantalla a centralizadores universales de tipo click y change. El flujo se clasifica a través de aduanas estrictas que identifican el componente (switch, slider o pulsador) e instancian el objeto correspondiente.
 • Control de Rebotes: Se aplicó el comando object.stopPropagation(); para solucionar las ráfagas redundantes de mensajes. Brota un único Toast gris de envío al salir la orden y un único Toast verde de éxito con el mensaje real que devuelve el Backend cuando impacta en MySQL.
-• Renderizado Dinámico y Sincronización de MACs (render.ts): La inyección gráfica está desacoplada de la lógica principal. Al construir el HTML dinámico, inyecta el atributo data-mac="${item.mac}" dentro de los controladores avanzados (sliders de WiZ/Persianas y botones del Portón). Esto permite que el controlador pesque de forma infalible las direcciones físicas reales de la base de datos con cualquier click.
-• Iconografía Local e Independiente: Toda la galería visual (lightbulb.png, cochera.png, persiana.png) se aloja localmente en el directorio static/images/. Al no requerir tipografías de servidores externos (Material Icons), el panel es 100% portable e inmune a los cortes de internet, renderizando los logos mediante filtros nativos de CSS.
+• Renderizado Dinámico y Sincronización de MACs (render.ts): La inyección gráfica está desacoplada de la lógica principal. Al construir el HTML dinámico, inyecta el atributo data-mac="${item.mac}" dentro de los controladores avanzados (sliders de WiZ/Persianas y botones del Portón). 
+• Iconografía Local e Independiente: Toda la galería visual (lightbulb.png, cochera.png, persiana.png) se aloja localmente en el directorio static/images/.
 • Seguridad en el Ciclo CRUD (ABM Dual): El formulario de edición posee un candado lógico basado en el estado del equipo: si el dispositivo está Activo, el Frontend bloquea sus casilleros impidiendo modificaciones de datos en caliente. Únicamente al apagarlo (aplicando una opacidad visual gris sobre la tarjeta) los campos se destraban para permitir guardar cambios o ejecutar bajas permanentes bajo una confirmación rígida de interfaz (confirm).
 
 ### Backend
@@ -213,13 +213,12 @@ El desarrollo de la arquitectura del servidor se resolvió en Node.js utilizando
 
 
 La API (puente) REST (verbos) de este servidor está formada por el trabajo en equipo de index.js + mysql-manager.js, configurando una interfaz de comunicación estándar entre el Frontend y el Backend para intercambiar datos de manera asíncrona.
-(Es una API porque actúa como un puente que expone servicios para que el cliente web los consuma, y es REST porque usa el estándar de verbos HTTP rígidos como GET y POST para transmitir datos puros en JSON sin guardar estados de sesión en el servidor).
-Dentro de esta estructura basada en Node.js, el framework Express opera como el capataz de la obra que sostiene y maneja este puente, resolviendo el ruteo de red, la traducción automática de objetos (req.body) y el despacho de respuestas hacia el Frontend.
+Dentro de esta estructura basada en Node.js, el framework Express opera como el controlador de la obra que maneja este puente, resolviendo el ruteo de red, la traducción automática de objetos (req.body) y el despacho de respuestas hacia el Frontend.
 • index.js (La fachada pública): Declara los endpoints y las rutas HTTP (GET/POST) y delega inmediatamente la ejecución llamando a la función lógica dentro del manager.
 • mysql-manager.js (El cerebro lógico): Aloja las funciones controladoras que interactúan con MySQL, separando el CRUD básico del hardware avanzado (controlWiz, controlPersiana, controlPorton).
 • Captura Robustecida Dual: Ejecuta queries con la condición WHERE id = ? OR mac = ?, blindando al sistema contra casilleros vacíos enviados desde la pantalla.
 • IPs Consecutivas Automáticas: Calcula IPs virtuales consecutivas sumando el ID de MySQL a tres subredes aisladas para evitar colisiones: Lámparas WiZ (base 150), Persianas (base 170) y Portones (base 180).
-• Telemetría Dinámica desde el Servidor: Cocina el mensaje del Toast verde haciendo un SELECT previo del Nombre amigable real de la base de datos, garantizando que el cartel de la pantalla muestre la verdad de MySQL.
+• Mensajes: Arma mensaje del Toast verde haciendo un SELECT previo del Nombre real de la base de datos, garantizando que el cartel de la pantalla muestre la verdad de MySQL.
 
 <details><summary><b>Ver los endpoints disponibles</b></summary><br>
 
