@@ -80,7 +80,7 @@ Implementé botón fijo que permite desctivar dispositivo que se seleccione de l
 Me llamó la atencio, al editar dispositivo, la interfaz php me mostraba el campo modificado con info sin modificar. Solo luego de refrescar actualizó. Entiendo el campo se actualizó correctamente en Mysql y solo la php no se actualizó.
 
 #11/12/2026
-Ajustes varios de duplicacion de toast, confirmacion para borrado de dispositivo.Ajuste clase porton (que por un error no estaba utilizando y llamaba directamente a devices).
+- Ajustes varios de duplicacion de toast, confirmacion para borrado de dispositivo.Ajuste clase porton (que por un error no estaba utilizando y llamaba directamente a devices).
 
 # DAW Base App - Changes Log
 All notable changes to this project will be documented in this file.
