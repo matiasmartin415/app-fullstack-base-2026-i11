@@ -157,11 +157,11 @@ En archivo CHANGELOG.md se encuentran mis anotaciones por fecha de las tareas qu
 En esta sección podés ver los detalles específicos de funcionamiento del código y que son los siguientes.
 
 Acá explico el funcionamiento general de la interfaz usuario:
--Cada dispositivo nuevo se agregará al final de la lista desplegada.
--Los dispositivos pueden ser Activados o Desactivados (gris claro).
--Cualquier dispositivo, solo puede ser editado o borrado si se encuentra Desactivado.
--Cada solicitud de cambio de estado (aparato activo o desactivo), solicitud de usuario (cambio de switch on-off, posicion de slider, pulsadores, edicion de dispositivo) muestra toast con mensaje enviado por frontend y muestra mensaje toast recibido de backend.
--Para el borrado de un dispositivo, este debe estar antes Dasactivado. Luego de presionar boton rojo de borrado, el sistema pedirá confirmación mediante cartel bloqueante.   
+- Cada dispositivo nuevo se agregará al final de la lista desplegada.
+- Los dispositivos pueden ser Activados o Desactivados (gris claro).
+- Cualquier dispositivo, solo puede ser editado o borrado si se encuentra Desactivado.
+- Cada solicitud de cambio de estado (aparato activo o desactivo), solicitud de usuario (cambio de switch on-off, posicion de slider, pulsadores, edicion de dispositivo) muestra toast con mensaje enviado por frontend y muestra mensaje toast recibido de backend.
+- Para el borrado de un dispositivo, este debe estar antes Dasactivado. Luego de presionar boton rojo de borrado, el sistema pedirá confirmación mediante cartel bloqueante.   
 
 
 <details><summary><b>Mira los detalles de implementación</b></summary><br>
@@ -169,13 +169,13 @@ Acá explico el funcionamiento general de la interfaz usuario:
 ### Agregar un dispositivo
 
 Completá los pasos para agregar un dispositivo desde el cliente web:
--Presionar boton verde superior fijo "Nuevo dispositivo".
--Se despliega formulario para llenar.
+- Presionar boton verde superior fijo "Nuevo dispositivo".
+- Se despliega formulario para llenar.
 -Obligatorios nombre y descripción para todos los tipos.
--Si dispositivo nuevo es lampara wiz (dimmerizable) ó Portón además, es obligatorio MAC.
--Finalmente guardar nuevo dispositivo con boton azul "Guardar dispositivo".
--Si se completa con éxito, aparecerá mensaje toast gris de solicitud y mensaje verde de respuesta servidor.
--Si falla carga nuevo dispositivo, aparecerá toast de solicitud y aparecerá mensaje toast en rojo de servidor.
+- Si dispositivo nuevo es lampara wiz (dimmerizable) ó Portón además, es obligatorio MAC.
+- Finalmente guardar nuevo dispositivo con boton azul "Guardar dispositivo".
+- Si se completa con éxito, aparecerá mensaje toast gris de solicitud y mensaje verde de respuesta servidor.
+- Si falla carga nuevo dispositivo, aparecerá toast de solicitud y aparecerá mensaje toast en rojo de servidor.
 
 ### Frontend
 
@@ -185,13 +185,13 @@ Completá todos los detalles sobre cómo armaste el frontend, sus interacciones,
 💻 Resumen de Implementación: Frontend
 
 El desarrollo de la interfaz de usuario se resolvió en TypeScript bajo el paradigma de Programación Orientada a Objetos (POO), utilizando Materialize CSS para el diseño visual y XMLHttpRequest para el manejo de red asíncrono.
-• Arquitectura POO y Herencia: Se estructuró una clase base (Device) que transfiere por herencia los atributos (id, name, description, state, type) (Yo agregué atributos mac e ip) a las clases hijas autónomas (Persiana, LamparaWiz, Porton).
-• Cada clase hija, despacharsu propia petición HTTP hacia su endpoint específico y procesa sus respuestas lógicas.
-• Embudo de Eventos Unificado (main.ts, demasiado largo a mejorar): La lógica de interacciones se centraliza mediante el método nativo handleEvent(object: Event), conectando la pantalla a centralizadores universales de tipo click y change. El flujo se clasifica a través de aduanas estrictas que identifican el componente (switch, slider o pulsador) e instancian el objeto correspondiente.
-• Control de Rebotes: Se aplicó el comando object.stopPropagation(); para solucionar las ráfagas redundantes de mensajes. Brota un único Toast gris de envío al salir la orden y un único Toast verde de éxito con el mensaje real que devuelve el Backend cuando impacta en MySQL.
-• Renderizado Dinámico y Sincronización de MACs (render.ts): La inyección gráfica está desacoplada de la lógica principal. Al construir el HTML dinámico, inyecta el atributo data-mac="${item.mac}" dentro de los controladores avanzados (sliders de WiZ/Persianas y botones del Portón). 
-• Iconografía Local e Independiente: Toda la galería visual (lightbulb.png, cochera.png, persiana.png) se aloja localmente en el directorio static/images/.
-• Seguridad en el Ciclo CRUD (ABM Dual): El formulario de edición posee un candado lógico basado en el estado del equipo: si el dispositivo está Activo, el Frontend bloquea sus casilleros impidiendo modificaciones de datos en caliente. Únicamente al apagarlo (aplicando una opacidad visual gris sobre la tarjeta) los campos se destraban para permitir guardar cambios o ejecutar bajas permanentes bajo una confirmación rígida de interfaz (confirm).
+- Arquitectura POO y Herencia: Se estructuró una clase base (Device) que transfiere por herencia los atributos (id, name, description, state, type) (Yo agregué atributos mac e ip) a las clases hijas autónomas (Persiana, LamparaWiz, Porton).
+- Cada clase hija, despacharsu propia petición HTTP hacia su endpoint específico y procesa sus respuestas lógicas.
+- Embudo de Eventos Unificado (main.ts, demasiado largo a mejorar): La lógica de interacciones se centraliza mediante el método nativo handleEvent(object: Event), conectando la pantalla a centralizadores universales de tipo click y change. El flujo se clasifica a través de aduanas estrictas que identifican el componente (switch, slider o pulsador) e instancian el objeto correspondiente.
+- Control de Rebotes: Se aplicó el comando object.stopPropagation(); para solucionar las ráfagas redundantes de mensajes. Brota un único Toast gris de envío al salir la orden y un único Toast verde de éxito con el mensaje real que devuelve el Backend cuando impacta en MySQL.
+- Renderizado Dinámico y Sincronización de MACs (render.ts): La inyección gráfica está desacoplada de la lógica principal. Al construir el HTML dinámico, inyecta el atributo data-mac="${item.mac}" dentro de los controladores avanzados (sliders de WiZ/Persianas y botones del Portón). 
+- Iconografía Local e Independiente: Toda la galería visual (lightbulb.png, cochera.png, persiana.png) se aloja localmente en el directorio static/images/.
+- Seguridad en el Ciclo CRUD (ABM Dual): El formulario de edición posee un candado lógico basado en el estado del equipo: si el dispositivo está Activo, el Frontend bloquea sus casilleros impidiendo modificaciones de datos en caliente. Únicamente al apagarlo (aplicando una opacidad visual gris sobre la tarjeta) los campos se destraban para permitir guardar cambios o ejecutar bajas permanentes bajo una confirmación rígida de interfaz (confirm).
 
 ### Backend
 
@@ -201,24 +201,24 @@ Completá todos los detalles de funcionamiento sobre el backend, sus interaccion
 ⚙️ Resumen de Implementación: Backend
 
 El desarrollo de la arquitectura del servidor se resolvió en Node.js utilizando el framework Express, dando forma a una API REST robusta y modular. Su responsabilidad central es procesar las peticiones asíncronas del Frontend, persistir los estados en una base de datos MySQL distribuida en Docker y despachar comandos hacia hardware simulado.
-• Declaración de Endpoints (index.js): El archivo principal inicializa Express, configura los middlewares para procesar JSON crudo y publica el catálogo estricto de Endpoints de red mediante métodos HTTP (GET y POST). Actúa como la compuerta que recibe el impacto asíncrono del cliente web (ej: /devices/control-porton) y delega inmediatamente la ejecución llamando a la función lógica mapeada dentro del manager.
-• Funciones Controladoras y CRUD (mysql-manager.js): Concentra las funciones lógicas que extraen los datos de la petición (req.body), ejecutan las transacciones relacionales en la tabla Devices y devuelven respuestas HTTP estructuradas (res.status). Separa las operaciones CRUD genéricas (listar, add, editar, borrar) de los controladores de hardware especializados (controlWiz, controlPersiana, controlPorton).
-• Captura Robustecida Dual: Las funciones lógicas especializadas ejecutan queries bajo una validación flexible WHERE id = ? OR mac = ?. Esto blinda el Backend contra punteros rotos o variables vacías, garantizando que el servidor identifique correctamente el registro en MySQL incluso si el formulario envía un campo en blanco.
+- Declaración de Endpoints (index.js): El archivo principal inicializa Express, configura los middlewares para procesar JSON crudo y publica el catálogo estricto de Endpoints de red mediante métodos HTTP (GET y POST). Actúa como la compuerta que recibe el impacto asíncrono del cliente web (ej: /devices/control-porton) y delega inmediatamente la ejecución llamando a la función lógica mapeada dentro del manager.
+- Funciones Controladoras y CRUD (mysql-manager.js): Concentra las funciones lógicas que extraen los datos de la petición (req.body), ejecutan las transacciones relacionales en la tabla Devices y devuelven respuestas HTTP estructuradas (res.status). Separa las operaciones CRUD genéricas (listar, add, editar, borrar) de los controladores de hardware especializados (controlWiz, controlPersiana, controlPorton).
+- Captura Robustecida Dual: Las funciones lógicas especializadas ejecutan queries bajo una validación flexible WHERE id = ? OR mac = ?. Esto blinda el Backend contra punteros rotos o variables vacías, garantizando que el servidor identifique correctamente el registro en MySQL incluso si el formulario envía un campo en blanco.
 • Direccionamiento IP Consecutivo Automático: Para emular redes de hardware real sin dispositivos físicos, el servidor implementa un algoritmo de cálculo correlativo automático. Utiliza fórmulas matemáticas basadas en el idReal autoincremental de la base de datos, segmentando los equipos avanzados en subredes aisladas para evitar colisiones:
 	• Lámparas WiZ: Subred base 150 (192.168.1.${150 + id}).
 	• Persianas Analógicas: Subred base 170 (192.168.1.${170 + id}).
 	• Portones Automatizados: Subred base 180 (192.168.1.${180 + id}).
-• Telemetría Dinámica Cocinada en Servidor: Para mantener la simetría y evitar textos fijos inventados en el cliente web, el Backend cocina la respuesta del Toast verde en tiempo real. Al recibir una orden, ejecuta un SELECT rápido para capturar el Nombre amigable real de la base de datos y responde con un JSON dinámico (res.status(200).json({ mensaje: "Nombre: Estado con éxito" })). Esto blinda el tablero contra datos desactualizados en la RAM del navegador.
+- Telemetría Dinámica Cocinada en Servidor: Para mantener la simetría y evitar textos fijos inventados en el cliente web, el Backend cocina la respuesta del Toast verde en tiempo real. Al recibir una orden, ejecuta un SELECT rápido para capturar el Nombre amigable real de la base de datos y responde con un JSON dinámico (res.status(200).json({ mensaje: "Nombre: Estado con éxito" })). Esto blinda el tablero contra datos desactualizados en la RAM del navegador.
 ////////////////////////////
 
 
 La API (puente) REST (verbos) de este servidor está formada por el trabajo en equipo de index.js + mysql-manager.js, configurando una interfaz de comunicación estándar entre el Frontend y el Backend para intercambiar datos de manera asíncrona.
 Dentro de esta estructura basada en Node.js, el framework Express opera como el controlador de la obra que maneja este puente, resolviendo el ruteo de red, la traducción automática de objetos (req.body) y el despacho de respuestas hacia el Frontend.
-• index.js (La fachada pública): Declara los endpoints y las rutas HTTP (GET/POST) y delega inmediatamente la ejecución llamando a la función lógica dentro del manager.
-• mysql-manager.js (El cerebro lógico): Aloja las funciones controladoras que interactúan con MySQL, separando el CRUD básico del hardware avanzado (controlWiz, controlPersiana, controlPorton).
-• Captura Robustecida Dual: Ejecuta queries con la condición WHERE id = ? OR mac = ?, blindando al sistema contra casilleros vacíos enviados desde la pantalla.
-• IPs Consecutivas Automáticas: Calcula IPs virtuales consecutivas sumando el ID de MySQL a tres subredes aisladas para evitar colisiones: Lámparas WiZ (base 150), Persianas (base 170) y Portones (base 180).
-• Mensajes: Arma mensaje del Toast verde haciendo un SELECT previo del Nombre real de la base de datos, garantizando que el cartel de la pantalla muestre la verdad de MySQL.
+- index.js (La fachada pública): Declara los endpoints y las rutas HTTP (GET/POST) y delega inmediatamente la ejecución llamando a la función lógica dentro del manager.
+- mysql-manager.js (El cerebro lógico): Aloja las funciones controladoras que interactúan con MySQL, separando el CRUD básico del hardware avanzado (controlWiz, controlPersiana, controlPorton).
+- Captura Robustecida Dual: Ejecuta queries con la condición WHERE id = ? OR mac = ?, blindando al sistema contra casilleros vacíos enviados desde la pantalla.
+- IPs Consecutivas Automáticas: Calcula IPs virtuales consecutivas sumando el ID de MySQL a tres subredes aisladas para evitar colisiones: Lámparas WiZ (base 150), Persianas (base 170) y Portones (base 180).
+- Mensajes: Arma mensaje del Toast verde haciendo un SELECT previo del Nombre real de la base de datos, garantizando que el cartel de la pantalla muestre la verdad de MySQL.
 
 <details><summary><b>Ver los endpoints disponibles</b></summary><br>
 
