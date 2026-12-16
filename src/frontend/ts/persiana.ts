@@ -22,7 +22,7 @@ class Persiana extends Device {
 
         console.log(`[POO] Enviando orden a Persiana MAC: ${this.mac}. Posición: ${this.posicion}%`);
 
-        // 📤 1. TOAST DE SALIDA: Globo gris flotante inmediato de telemetría
+        // 📤 1. TOAST DE SALIDA: Globo gris flotante 
         M.toast({
             html: '📤 Enviando ajustes de la Persiana Analógica...',
             displayLength: 1500,
@@ -39,11 +39,11 @@ class Persiana extends Device {
 
                     console.log(`¡Backend recibió la actualización para Persiana MAC ${this.mac} con éxito!`);
 
-                    // 📥 2. TOAST DE ENTRADA CORREGIDO: Lee el mensaje dinámico real que cocinó Express
+                    // 📥 2. TOAST DE ENTRADA CORREGIDO: Lee el mensaje dinámico real Express
                     M.toast({
                         html: `✅ Respuesta Servidor: ${respuestaServidor.mensaje}`,
                         displayLength: 3500, 
-                        classes: 'rounded green darken-2' // Globo verde de éxito total domótico
+                        classes: 'rounded green darken-2' // Globo verde de éxito 
                     });
                 } else {
                     console.error("Falló la comunicación con el servidor: " + consultaPersiana.status);

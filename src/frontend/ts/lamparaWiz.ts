@@ -27,7 +27,7 @@ class LamparaWiz extends Device {
         console.log(`[POO] Enviando orden a lámpara WiZ por MAC: ${this.mac}. Brillo: ${this.brillo}%, Temp: ${this.temperatura}K`);
 
         // ============================================================================
-        // 🛠️ MODIFICACIÓN AGREGADA (LOG DE SALIDA / TELEMETRÍA FRONTEND):
+        // 🛠️ MODIFICACIÓN AGREGADA (LOG DE SALIDA / FRONTEND):
         // penas el usuario suelta el slider en la interfaz web, disparamos un Toast 
         // flotante inmediato de color gris oscuro para avisar que la orden asíncrona 
         // salió despedida hacia los cables del servidor Express en el Backend.
@@ -55,13 +55,13 @@ class LamparaWiz extends Device {
                     // 🛠️ MODIFICACIÓN AGREGADA (LOG DE ENTRADA / RESPUESTA DEL SERVIDOR):
                     // Cuando el canal asíncrono completa el ciclo de red (readyState 4) y el servidor 
                     // Express responde con éxito legítimo (status 200), extraemos la propiedad cruda 
-                    // '.mensaje' del JSON que calculó Node.js con la MAC, Brillo y Temp reales, y la 
-                    // estampamos frente a los ojos del usuario en un cartel flotante verde brillante.
+                    // '.mensaje' del JSON que calculó Node.js con la MAC, Brillo y Temp reales, y se muestra al
+                    //  usuario en un cartel flotante verde.
                     // ============================================================================
                     M.toast({
                         html: `✅ Respuesta Servidor: ${respuestaServidor.mensaje}`,
                         displayLength: 4000, // Más tiempo en pantalla debido a la extensión de los datos de telemetría
-                        classes: 'rounded green darken-2' // Globo verde de éxito total domótico
+                        classes: 'rounded green darken-2' // Globo verde de éxito
                     });
                     // ============================================================================
                 } else {

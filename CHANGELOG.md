@@ -82,6 +82,19 @@ Me llamó la atencio, al editar dispositivo, la interfaz php me mostraba el camp
 #11/12/2026
 - Ajustes varios de duplicacion de toast, confirmacion para borrado de dispositivo.Ajuste clase porton (que por un error no estaba utilizando y llamaba directamente a devices).
 
+#15/12/2026
+Verifiqué mi Tp funcione en otra maquina descargando repositorio github.
+- Funciona a medias (solo aparecen persianas).
+- El problema es que tenía que exportar base de datos (la otra maquina no conocía mis cambios en mi maquina).
+
+#16/12/2026
+Para finalizar y como autocrítica para la mejora:
+- El archivo main.ts quedó demasiado extenso (mejorar delegando tareas).
+- En interfaz, en dispositivos tipo Porton, el indicador de estado de Red-switch no actualiza hasta no refrescar navegador.
+- A los dispositivos tipo ventilador se le puede agregar slider para controlar velocidad.
+
+
+
 # DAW Base App - Changes Log
 All notable changes to this project will be documented in this file.
 

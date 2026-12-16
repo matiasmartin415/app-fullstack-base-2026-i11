@@ -24,10 +24,9 @@ class Porton extends Device {
     public enviarComando(nuevoEstado: number): void {
         this.comando_estado = nuevoEstado;
 
-        // 💬 1. LOG DE DESPACHO: Lo vas a ver cantar con orgullo en tu pestaña Consola de inmediato
         console.log(`[POO Portón] Despachando orden asíncrona por MAC: ${this.mac}...`);
 
-        // 📤 TOAST DE SALIDA: Globo gris flotante inmediato de telemetría
+        // 📤 TOAST DE SALIDA: Globo gris flotante 
         M.toast({
             html: '📤 Enviando orden de comando al Portón...',
             displayLength: 1500,
@@ -45,17 +44,16 @@ class Porton extends Device {
                     // Guardamos la IP que nos devolvió el servidor en la variable heredada
                     this.ip = respuestaServidor.ip; 
 
-                    // 💬 2. LOG DE ÉXITO: Estalla en tu pestaña Consola cuando MySQL responde con éxito
                     console.log(`¡¡ÉXITO!! Backend resolvió el Portón ${this.mac} en la IP: ${this.ip}. Estado del comando: ${this.comando_estado === 1 ? 'ABRIR' : 'CERRAR'}`);
                 
-                    // 📥 TOAST DE ENTRADA: Lee el mensaje dinámico real que cocinó Express
+                    // 📥 TOAST DE ENTRADA: Lee el mensaje dinámico real Express
                     M.toast({
                         html: `✅ Respuesta: ${respuestaServidor.mensaje}`,
                         displayLength: 3500,
-                        classes: 'rounded green darken-2' // Globo verde de éxito total domótico
+                        classes: 'rounded green darken-2' // Globo verde de éxito
                     });
 
-                    // Le avisa a la interfaz central que pida la lista fresca y actualice la pantalla
+                    // Le avisa a la interfaz central que pida la lista y actualice la pantalla
                     if (window && (window as any).mainApp) {
                         (window as any).mainApp.buscarDevices();
                     }

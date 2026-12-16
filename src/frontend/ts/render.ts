@@ -46,7 +46,7 @@ class RenderManager {
                          </div>`;
             } 
             else if (s.type == 2) {
-                // Ventilador de Aspas (Gris) - Intacto
+                // Ventilador de Aspas (Gris) 
                 item += `<div class="circle" style="width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; background-color: #e0e0e0; position: absolute; left: 15px; overflow: hidden;">
                             <img src="./static/images/fan.png" alt="" style="width: 80%; height: 80%; object-fit: contain;">
                          </div>
@@ -56,7 +56,7 @@ class RenderManager {
                          </div>`;
             } 
             else if (s.type == 4) {
-                // 🚗 Portón Automatizado / Cochera - Intacto
+                // 🚗 Portón Automatizado / Cochera 
                 let textoEstado: string = "";
                 let colorEstado: string = "";
 
@@ -78,7 +78,7 @@ class RenderManager {
                          </div>`;
             }
             else if (s.type == 5) {
-                // 🪟 Persiana Analógica: Agregada limpiamente en la hilera del dibujo principal
+                // 🪟 Persiana Analógica: Agregada
                 // 🟢 MODIFICACIÓN 3: Se inyectó ${candadoControl} al final del input range de la Persiana
                 // 🟢 SE REMOVIÓ EL FILTRO DE INVERSIÓN PARA LIBERAR TUS LÍNEAS ORIGINALES:
                 item += `<div class="circle" style="width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; background-color: #7e57c2; position: absolute; left: 15px; overflow: hidden;">
