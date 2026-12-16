@@ -169,6 +169,7 @@ Acá explico el funcionamiento general de la interfaz usuario:
 ### Agregar un dispositivo
 
 Completá los pasos para agregar un dispositivo desde el cliente web:
+
 - Presionar boton verde superior fijo "Nuevo dispositivo".
 - Se despliega formulario para llenar.
 -Obligatorios nombre y descripción para todos los tipos.
@@ -182,7 +183,7 @@ Completá los pasos para agregar un dispositivo desde el cliente web:
 Completá todos los detalles sobre cómo armaste el frontend, sus interacciones, etc.
 
 
-💻 Resumen de Implementación: Frontend
+Resumen de Implementación: Frontend
 
 El desarrollo de la interfaz de usuario se resolvió en TypeScript bajo el paradigma de Programación Orientada a Objetos (POO), utilizando Materialize CSS para el diseño visual y XMLHttpRequest para el manejo de red asíncrono.
 - Arquitectura POO y Herencia: Se estructuró una clase base (Device) que transfiere por herencia los atributos (id, name, description, state, type) (Yo agregué atributos mac e ip) a las clases hijas autónomas (Persiana, LamparaWiz, Porton).
@@ -197,20 +198,7 @@ El desarrollo de la interfaz de usuario se resolvió en TypeScript bajo el parad
 
 Completá todos los detalles de funcionamiento sobre el backend, sus interacciones con el cliente web, la base de datos, etc.
 
-
-⚙️ Resumen de Implementación: Backend
-
-El desarrollo de la arquitectura del servidor se resolvió en Node.js utilizando el framework Express, dando forma a una API REST robusta y modular. Su responsabilidad central es procesar las peticiones asíncronas del Frontend, persistir los estados en una base de datos MySQL distribuida en Docker y despachar comandos hacia hardware simulado.
-- Declaración de Endpoints (index.js): El archivo principal inicializa Express, configura los middlewares para procesar JSON crudo y publica el catálogo estricto de Endpoints de red mediante métodos HTTP (GET y POST). Actúa como la compuerta que recibe el impacto asíncrono del cliente web (ej: /devices/control-porton) y delega inmediatamente la ejecución llamando a la función lógica mapeada dentro del manager.
-- Funciones Controladoras y CRUD (mysql-manager.js): Concentra las funciones lógicas que extraen los datos de la petición (req.body), ejecutan las transacciones relacionales en la tabla Devices y devuelven respuestas HTTP estructuradas (res.status). Separa las operaciones CRUD genéricas (listar, add, editar, borrar) de los controladores de hardware especializados (controlWiz, controlPersiana, controlPorton).
-- Captura Robustecida Dual: Las funciones lógicas especializadas ejecutan queries bajo una validación flexible WHERE id = ? OR mac = ?. Esto blinda el Backend contra punteros rotos o variables vacías, garantizando que el servidor identifique correctamente el registro en MySQL incluso si el formulario envía un campo en blanco.
-• Direccionamiento IP Consecutivo Automático: Para emular redes de hardware real sin dispositivos físicos, el servidor implementa un algoritmo de cálculo correlativo automático. Utiliza fórmulas matemáticas basadas en el idReal autoincremental de la base de datos, segmentando los equipos avanzados en subredes aisladas para evitar colisiones:
-	• Lámparas WiZ: Subred base 150 (192.168.1.${150 + id}).
-	• Persianas Analógicas: Subred base 170 (192.168.1.${170 + id}).
-	• Portones Automatizados: Subred base 180 (192.168.1.${180 + id}).
-- Telemetría Dinámica Cocinada en Servidor: Para mantener la simetría y evitar textos fijos inventados en el cliente web, el Backend cocina la respuesta del Toast verde en tiempo real. Al recibir una orden, ejecuta un SELECT rápido para capturar el Nombre amigable real de la base de datos y responde con un JSON dinámico (res.status(200).json({ mensaje: "Nombre: Estado con éxito" })). Esto blinda el tablero contra datos desactualizados en la RAM del navegador.
-////////////////////////////
-
+Resumen de Implementación: Backend
 
 La API (puente) REST (verbos) de este servidor está formada por el trabajo en equipo de index.js + mysql-manager.js, configurando una interfaz de comunicación estándar entre el Frontend y el Backend para intercambiar datos de manera asíncrona.
 Dentro de esta estructura basada en Node.js, el framework Express opera como el controlador de la obra que maneja este puente, resolviendo el ruteo de red, la traducción automática de objetos (req.body) y el despacho de respuestas hacia el Frontend.
